@@ -156,9 +156,8 @@ Test accounts:
 
 | Username | Password | Role |
 |---|---|---|
-| admin | admin123 | Administrator |
-| household01 | house123 | Homeowner |
-| household20 | house123 | Homeowner |
+| homeowner | houseowner123 | Homeowner |
+| raven@gmail.com | raven123 | household |
 
 Passwords are stored using Werkzeug password hashes, never plaintext.
 
