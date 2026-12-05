@@ -1,15 +1,19 @@
 # VoltTrack - Household Electricity Usage Tracker
 
-VoltTrack is a Python Flask system for household owners and household members to record electricity meter readings, estimate bills, monitor usage trends, and share household information. Administrators manage system-wide accounts, appliances, rates, records, and saving suggestions. Live URL: add the deployed HTTPS URL here after hosting.
+VoltTrack is a Python Flask system for household owners and household members to record electricity meter readings, estimate bills, monitor usage trends, and share household information. Administrators manage system-wide accounts, appliances, rates, records, and saving suggestions.
+
+**Live URL:** add the deployed HTTPS URL here after hosting.
 
 ## 2. Problem statement, objectives and intended users
+
 Households often keep meter readings and bills in separate notes, making it difficult to compare monthly usage or verify estimates. VoltTrack provides one searchable record and a clear Philippine-peso bill estimate at the configured electricity rate.
 
-Objectives: validate and store readings; calculate kWh usage and estimated bills; provide role-based dashboards; run a documented processing pipeline; integrate live weather; and expose tested REST endpoints.
+**Objectives:** validate and store readings; calculate kWh usage and estimated bills; provide role-based dashboards; run a documented processing pipeline; integrate live weather; and expose tested REST endpoints.
 
-Users: homeowners, household members, and administrators. Utility-provider access has been retired.
+**Users:** homeowners, household members, and administrators. Utility-provider access has been retired.
 
 ## 3. Features
+
 - Role-based authentication and registration
 - Admin dashboard for household, account, consumption, and bill totals
 - Admin management of homeowner and household-member accounts, appliances, electricity rates, and saving suggestions
@@ -23,6 +27,7 @@ Users: homeowners, household members, and administrators. Utility-provider acces
 - Responsive dashboard and architecture/comparison pages
 
 ## 4. Tech stack
+
 - Python 3.11+; Flask 3.1.2
 - SQLite
 - Jinja, HTML, CSS, JavaScript
@@ -32,6 +37,7 @@ Users: homeowners, household members, and administrators. Utility-provider acces
 - Render, Railway, or PythonAnywhere
 
 Installed modules:
+
 ```text
 Flask==3.1.2
 requests==2.32.5
@@ -40,8 +46,9 @@ gunicorn==23.0.0
 ```
 
 ## 5. System architecture
-Architecture page: `/architecture`
-Admin system management: `/admin` (administrator role only)
+
+- Architecture page: `/architecture`
+- Admin system management: `/admin` (administrator role only)
 
 ```mermaid
 flowchart LR
@@ -52,6 +59,7 @@ flowchart LR
 ```
 
 ## 6. Pipeline
+
 ```mermaid
 flowchart LR
   A[Acquire: SQLite readings] --> V[Validate]
@@ -62,9 +70,15 @@ flowchart LR
   S --> R[Serve: REST API and dashboard]
 ```
 
-Acquire imports readings; Validate rejects missing, negative, or malformed values; Clean trims notes and removes duplicate household/date pairs; Process computes usage and an estimated bill; Store persists or prepares database records; Serve exposes results to JSON endpoints and UI pages.
+- **Acquire** imports readings.
+- **Validate** rejects missing, negative, or malformed values.
+- **Clean** trims notes and removes duplicate household/date pairs.
+- **Process** computes usage and an estimated bill.
+- **Store** persists or prepares database records.
+- **Serve** exposes results to JSON endpoints and UI pages.
 
 ## 7. Course topics map
+
 | Topic | File and function |
 |---|---|
 | Variables, types, arithmetic, input | `models/usage.py`: `Bill.calculate`, `ElectricityReading` |
@@ -78,6 +92,7 @@ Acquire imports readings; Validate rejects missing, negative, or malformed value
 | Git and GitHub | Repository history, branches, pull requests, and contributors |
 
 ## 8. RESTful API
+
 | Method | Path | Description | Request body | Sample response | Role |
 |---|---|---|---|---|---|
 | GET | `/api/health` | Server health | None | `{"status":"live"}` | Public |
@@ -94,6 +109,7 @@ Acquire imports readings; Validate rejects missing, negative, or malformed value
 Errors use `{ "error": "description" }`.
 
 ## 9. External APIs
+
 | API | Link | Purpose | Key |
 |---|---|---|---|
 | Open-Meteo | https://open-meteo.com/ | Temperature and rain context for Urdaneta | No |
@@ -101,6 +117,7 @@ Errors use `{ "error": "description" }`.
 No payment provider is needed because CS-03 does not collect money.
 
 ## 10. Installation and run
+
 ```powershell
 py -3 -m venv .venv
 .venv\Scripts\activate
@@ -109,9 +126,11 @@ pip list
 python -m unittest discover -s tests -v
 python app.py
 ```
+
 Open `http://127.0.0.1:5000`.
 
 ## 11. Environment variables
+
 | Variable | Purpose |
 |---|---|
 | `SECRET_KEY` | Flask session signing secret |
@@ -119,6 +138,7 @@ Open `http://127.0.0.1:5000`.
 | `FLASK_DEBUG` | Set to `1` only in local development |
 
 ## 12. Database setup and sample data
+
 The seed command creates sample households, homeowner/admin accounts, readings, bills, and pipeline tables:
 
 ```powershell
@@ -126,12 +146,14 @@ python -m scripts.seed
 ```
 
 Main tables:
+
 - households: 20 records
 - users: 20 homeowner accounts and one administrator
 - readings: at least 120 records
 - bills: at least 120 records
 
 Test accounts:
+
 | Username | Password | Role |
 |---|---|---|
 | admin | admin123 | Administrator |
@@ -141,16 +163,26 @@ Test accounts:
 Passwords are stored using Werkzeug password hashes, never plaintext.
 
 ## 13. Testing
+
 ```powershell
 python -m unittest discover -s tests -v
 python -m unittest discover -s tests -v 2> docs/test-results.txt
 ```
+
 Coverage includes pipeline positive/negative/boundary stages, domain classes, authentication, REST status codes, household isolation, member read-only access, retired utility access, validation, and mocked external API success/failure (34 tests).
 
 ## 14. Deployment
-Recommended platform: Render or PythonAnywhere. Use build command `pip install -r requirements.txt` and start command `gunicorn app:app`. Set `SECRET_KEY` and `DATABASE_PATH=/tmp/usage.db` for a temporary file database, or use a hosted database. The server seeds automatically when the database has no users.
+
+Recommended platform: Render or PythonAnywhere.
+
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn app:app`
+- Set `SECRET_KEY` and `DATABASE_PATH=/tmp/usage.db` for a temporary file database, or use a hosted database.
+
+The server seeds automatically when the database has no users.
 
 ## 15. AI Slop vs. engineered comparison
+
 The `/compare` page shows a before/after dashboard and feature comparison.
 
 | Area | AI slop | Engineered |
@@ -167,13 +199,13 @@ The `/compare` page shows a before/after dashboard and feature comparison.
 | Documentation | None | README and architecture/pipeline pages |
 
 ## 16. AI usage disclosure
+
 AI assistance was used for initial scaffolding and code review. Every generated route, page, test, and security behavior was reviewed and run locally by the project team.
 
 ## 17. Contributors
+
 | Name | GitHub username | Role |
 |---|---|---|
-| Raven Kristian Abarintos| ravenkrisrian| Backend and database |
+| Raven Kristian Abarintos | RavenKrisrian | Backend and database |
 | Rhamsus Joshua Cagampan | cagampanrhamsus | Frontend and API |
 | Member 3 | add-username | Pipeline, tests, and deployment |
- 
- 
