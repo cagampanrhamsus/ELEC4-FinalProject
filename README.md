@@ -173,5 +173,5 @@ AI assistance was used for initial scaffolding and code review. Every generated 
 | Name | GitHub username | Role |
 |---|---|---|
 | Member 1 | add-username | Backend and database |
-| Member 2 | add-username | Frontend and API |
+| Cagampan, Rhamsus Joshua | cagampanrhamsus | Frontend and API |
 | Member 3 | add-username | Pipeline, tests, and deployment |
