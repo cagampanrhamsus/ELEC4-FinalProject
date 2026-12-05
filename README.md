@@ -175,5 +175,5 @@ AI assistance was used for initial scaffolding and code review. Every generated 
 | Raven Kristian Abarintos| ravenkrisrian| Backend and database |
 | Rhamsus Joshua Cagampan | cagampanrhamsus | Frontend and API |
 | Member 3 | add-username | Pipeline, tests, and deployment |
-U p d a t e d   b y   c a g a m p a n r h a m s u s  
+ 
  
