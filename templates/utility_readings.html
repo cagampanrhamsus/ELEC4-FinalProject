@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Meter Reading Management - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">METER DATA</p><h1>Meter Reading Management</h1></div></header>
+<section class="content">
+  <article class="panel table-panel"><div class="panel-head"><div><p class="eyebrow">{{ provider.name }}</p><h2>Assigned household readings</h2></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Household</th><th>Date</th><th>Meter reading</th><th>Usage</th><th>Status</th><th>Notes</th><th>Review</th></tr></thead><tbody>
+      {% for reading in readings %}
+      <tr>
+        <td>{{ reading.household_name }}</td><td>{{ reading.reading_date }}</td>
+        <td>{{ "%.2f"|format(reading.meter_reading) }} kWh</td><td>{{ "%.2f"|format(reading.kwh_used) }} kWh</td>
+        <td><span class="status {{ 'inactive' if reading.verification_status == 'rejected' else '' }}">{{ reading.verification_status|title }}</span></td>
+        <td>{{ reading.notes or "—" }}</td>
+        <td>
+          <form method="post" class="inline-form">
+            <input type="hidden" name="id" value="{{ reading.id }}">
+            <input type="hidden" name="status" value="verified">
+            <button class="btn small primary" type="submit">Approve</button>
+          </form>
+          <form method="post" class="inline-form">
+            <input type="hidden" name="id" value="{{ reading.id }}">
+            <input type="hidden" name="status" value="rejected">
+            <button class="btn small danger" type="submit">Reject</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}<tr><td colspan="7">No readings have been submitted by assigned households.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </article>
+</section>
+{% endblock %}

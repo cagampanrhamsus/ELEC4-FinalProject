@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Household Member Management - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">HOUSEHOLD ACCESS</p><h1>Household Member Management</h1></div></header>
+<section class="content">
+  <article class="panel member-create-panel">
+    <div class="panel-head"><div><p class="eyebrow">ADD A MEMBER</p><h2>Create a household login</h2></div></div>
+    <form method="post" class="form-grid">
+      <input type="hidden" name="action" value="create">
+      <label>Name<input name="name" maxlength="100" required></label>
+      <label>Username<input name="username" minlength="3" maxlength="80" required></label>
+      <label>Password<input type="password" name="password" minlength="6" required></label>
+      <button class="btn primary" type="submit">Add member</button>
+    </form>
+  </article>
+  <div class="member-list">
+    {% for member in members %}
+    <article class="panel member-card">
+      <div class="member-account-heading"><strong>{{ member.name }}</strong><span class="status {{ 'inactive' if not member.is_active else 'paid' }}">{{ "Active" if member.is_active else "Inactive" }}</span></div>
+      <form method="post" class="form-grid member-edit-form">
+        <input type="hidden" name="action" value="update"><input type="hidden" name="id" value="{{ member.id }}">
+        <label>Name<input name="name" value="{{ member.name }}" maxlength="100" required></label>
+        <label>Username<input name="username" value="{{ member.username }}" minlength="3" maxlength="80" required></label>
+        <label class="full">New password <small>Leave blank to keep the current password.</small><input type="password" name="password" minlength="6" autocomplete="new-password"></label>
+        <button class="btn small" type="submit">Save changes</button>
+      </form>
+      <form method="post" class="member-status-form">
+        <input type="hidden" name="action" value="set_active"><input type="hidden" name="id" value="{{ member.id }}">
+        <input type="hidden" name="is_active" value="{{ 0 if member.is_active else 1 }}">
+        <button class="btn small {{ 'danger' if member.is_active else 'primary' }}" type="submit">{{ "Deactivate" if member.is_active else "Reactivate" }}</button>
+      </form>
+    </article>
+    {% else %}
+    <article class="panel"><p>No household member accounts yet. Add a member to give them view-only access to this household.</p></article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

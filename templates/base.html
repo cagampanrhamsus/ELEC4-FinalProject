@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}VoltTrack{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% if session.get('user') %}
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">V</span><span>VoltTrack</span></a>
+    <nav class="{% if session.user.role in ('admin', 'homeowner', 'household_member') %}admin-nav{% endif %}">
+      {% if session.user.role == "admin" %}
+      <a href="{{ url_for('admin_page') }}" class="{% if request.endpoint == 'admin_page' %}active{% endif %}">Dashboard</a>
+      <a href="{{ url_for('admin_users_page') }}" class="{% if request.endpoint == 'admin_users_page' %}active{% endif %}">User Management</a>
+      <a href="{{ url_for('admin_appliances_page') }}" class="{% if request.endpoint == 'admin_appliances_page' %}active{% endif %}">Appliance Management</a>
+      <a href="{{ url_for('admin_rates_page') }}" class="{% if request.endpoint == 'admin_rates_page' %}active{% endif %}">Electricity Rate Management</a>
+      <a href="{{ url_for('admin_readings_page') }}" class="{% if request.endpoint == 'admin_readings_page' %}active{% endif %}">Meter Reading Records</a>
+      <a href="{{ url_for('admin_bills_page') }}" class="{% if request.endpoint == 'admin_bills_page' %}active{% endif %}">Bill Estimates</a>
+      <a href="{{ url_for('admin_reports_page') }}" class="{% if request.endpoint == 'admin_reports_page' %}active{% endif %}">Monthly Reports</a>
+      <a href="{{ url_for('admin_suggestions_page') }}" class="{% if request.endpoint == 'admin_suggestions_page' %}active{% endif %}">Saving Suggestions</a>
+      <a href="{{ url_for('admin_settings_page') }}" class="{% if request.endpoint == 'admin_settings_page' %}active{% endif %}">Settings</a>
+      {% elif session.user.role == "homeowner" %}
+      <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+      <a href="{{ url_for('household_appliances_page') }}" class="{% if request.endpoint == 'household_appliances_page' %}active{% endif %}">Appliance Management</a>
+      <a href="{{ url_for('readings_page') }}" class="{% if request.endpoint == 'readings_page' %}active{% endif %}">Meter Reading Log</a>
+      <a href="{{ url_for('household_estimator_page') }}" class="{% if request.endpoint == 'household_estimator_page' %}active{% endif %}">Bill Estimator</a>
+      <a href="{{ url_for('household_trends_page') }}" class="{% if request.endpoint == 'household_trends_page' %}active{% endif %}">Monthly Trends</a>
+      <a href="{{ url_for('household_suggestions_page') }}" class="{% if request.endpoint == 'household_suggestions_page' %}active{% endif %}">Saving Suggestions</a>
+      <a href="{{ url_for('household_members_page') }}" class="{% if request.endpoint == 'household_members_page' %}active{% endif %}">Household Member Management</a>
+      <a href="{{ url_for('household_settings_page') }}" class="{% if request.endpoint == 'household_settings_page' %}active{% endif %}">Profile &amp; Settings</a>
+      {% elif session.user.role == "household_member" %}
+      <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+      <a href="{{ url_for('household_appliances_page') }}" class="{% if request.endpoint == 'household_appliances_page' %}active{% endif %}">View Appliances</a>
+      <a href="{{ url_for('readings_page') }}" class="{% if request.endpoint == 'readings_page' %}active{% endif %}">View Meter Readings</a>
+      <a href="{{ url_for('household_estimator_page') }}" class="{% if request.endpoint == 'household_estimator_page' %}active{% endif %}">View Estimated Bill</a>
+      <a href="{{ url_for('household_trends_page') }}" class="{% if request.endpoint == 'household_trends_page' %}active{% endif %}">Monthly Trends</a>
+      <a href="{{ url_for('household_suggestions_page') }}" class="{% if request.endpoint == 'household_suggestions_page' %}active{% endif %}">Saving Suggestions</a>
+      <a href="{{ url_for('household_settings_page') }}" class="{% if request.endpoint == 'household_settings_page' %}active{% endif %}">Profile &amp; Settings</a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-user">
+      <div class="avatar">{{ session.user.name[0] }}</div>
+      <div><strong>{{ session.user.name }}</strong><small>{{ session.user.role|title }}</small></div>
+      <a class="logout-button" href="{{ url_for('logout') }}" aria-label="Log out">Log out</a>
+    </div>
+  </aside>
+  {% endif %}
+  <main class="{% if session.get('user') %}with-sidebar{% endif %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="content admin-content"><div class="alert {{ category }}">{{ message }}</div></div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

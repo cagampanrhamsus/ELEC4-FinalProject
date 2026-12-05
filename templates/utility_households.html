@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Household Accounts - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">ASSIGNED ACCOUNTS</p><h1>Household Accounts</h1></div></header>
+<section class="content">
+  <article class="panel table-panel"><div class="panel-head"><div><p class="eyebrow">{{ provider.name }}</p><h2>Households assigned to your provider</h2></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Household</th><th>Address</th><th>City</th><th>Household accounts</th><th>Current rate</th></tr></thead><tbody>
+      {% for household in households %}
+      <tr><td>{{ household.name }}</td><td>{{ household.address or "—" }}</td><td>{{ household.city or "—" }}</td><td>{{ household.account_names or "No linked account" }}</td><td>₱{{ "%.4f"|format(household.current_rate or 0) }}/kWh</td></tr>
+      {% else %}<tr><td colspan="5">No households are currently assigned to your provider.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </article>
+</section>
+{% endblock %}

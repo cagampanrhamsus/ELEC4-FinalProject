@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.env
+*.py[cod]
+data/*.db
+flask_err.log
+flask_out.log
+debug_login.py
+seed_household01.py
+seed_readings.py
+verify_align.py
+verify_estimator.py
+verify_suggestions.py

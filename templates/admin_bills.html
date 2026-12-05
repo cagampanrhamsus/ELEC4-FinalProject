@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Bill Estimates - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">ADMINISTRATION</p><h1>Bill Estimates</h1></div>
+  <form method="post" action="{{ url_for('admin_action') }}"><input type="hidden" name="action" value="generate_bills"><input type="hidden" name="section" value="bills"><button class="btn primary" type="submit">Generate estimates</button></form>
+</header>
+<section class="content admin-content">
+  <article class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>Household</th><th>Billing period</th><th>Consumption</th><th>Estimated bill</th><th>Payment status</th></tr></thead><tbody>
+    {% for bill in bills %}
+    <tr><td>{{ bill.household_name }}</td><td>{{ bill.billing_month }}</td><td>{{ "%.2f"|format(bill.kwh_used) }} kWh</td><td>₱{{ "%.2f"|format(bill.amount) }}</td><td>{{ bill.status|title }}</td></tr>
+    {% else %}<tr><td colspan="5">No bill estimates available.</td></tr>{% endfor %}
+  </tbody></table></div></article>
+</section>
+{% endblock %}

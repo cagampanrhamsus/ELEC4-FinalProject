@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Utility Dashboard - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">UTILITY PROVIDER</p><h1>Dashboard</h1></div></header>
+<section class="content">
+  {% if not provider %}
+  <div class="alert error">This utility account is not linked to an approved provider organization. Ask an administrator to link or approve your provider account.</div>
+  {% else %}
+  <div class="utility-provider-heading"><p class="eyebrow">PROVIDER</p><h2>{{ provider.name }}</h2></div>
+  <div class="metric-grid utility-metrics">
+    <article class="metric-card"><span>Assigned households</span><strong>{{ metrics.households }}</strong></article>
+    <article class="metric-card"><span>Total assigned usage</span><strong>{{ "%.2f"|format(metrics.consumption) }} kWh</strong></article>
+    <article class="metric-card"><span>Pending readings</span><strong>{{ metrics.pending_readings }}</strong></article>
+    <article class="metric-card"><span>Estimated bills</span><strong>₱{{ "%.2f"|format(metrics.bills) }}</strong></article>
+  </div>
+  <article class="panel table-panel">
+    <div class="panel-head"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Latest household readings</h2></div><a class="btn small" href="{{ url_for('utility_readings_page') }}">Review readings</a></div>
+    <div class="table-wrap"><table><thead><tr><th>Household</th><th>Date</th><th>Consumption</th><th>Verification</th></tr></thead><tbody>
+      {% for reading in recent_readings %}
+      <tr><td>{{ reading.household_name }}</td><td>{{ reading.reading_date }}</td><td>{{ "%.2f"|format(reading.kwh_used) }} kWh</td><td><span class="status {{ 'inactive' if reading.verification_status == 'rejected' else '' }}">{{ reading.verification_status|title }}</span></td></tr>
+      {% else %}<tr><td colspan="4">No readings are available for your assigned households.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </article>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Provider Profile & Settings - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">PROVIDER ACCOUNT</p><h1>Profile &amp; Settings</h1></div></header>
+<section class="content">
+  <article class="panel settings-panel">
+    <div class="panel-head"><div><p class="eyebrow">ACCOUNT DETAILS</p><h2>Manage provider information</h2></div></div>
+    {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+    {% if not has_provider %}<div class="alert error">Your account is not linked to an approved provider. Contact an administrator to complete provider setup.</div>{% endif %}
+    <form method="post" class="form-grid">
+      <label>Your name<input name="name" value="{{ profile.name }}" maxlength="100" required></label>
+      <label>Username<input name="username" value="{{ profile.username }}" minlength="3" maxlength="80" required></label>
+      <label class="full">Provider organization<input name="organization" value="{{ profile.organization }}" maxlength="120" {% if has_provider %}required{% else %}disabled{% endif %}></label>
+      <label>Contact<input name="contact" value="{{ profile.contact }}" maxlength="160" {% if not has_provider %}disabled{% endif %}></label>
+      <label>Address<input name="address" value="{{ profile.address }}" maxlength="200" {% if not has_provider %}disabled{% endif %}></label>
+      <label class="full">New password <small>Leave blank to keep your current password.</small><input type="password" name="password" minlength="6" autocomplete="new-password"></label>
+      <button class="btn primary full" type="submit">Save profile</button>
+    </form>
+  </article>
+</section>
+{% endblock %}

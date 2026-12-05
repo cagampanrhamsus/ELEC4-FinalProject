@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Create account - VoltTrack{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-brand"><span class="brand-mark large">V</span><div><strong>VoltTrack</strong><small>Electricity intelligence</small></div></div>
+  <form class="auth-card" method="post">
+    <p class="eyebrow">NEW HOUSEHOLD</p><h1>Create account</h1>
+    {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+    <label>Full name<input name="name" required></label>
+    <label>Username<input name="username" minlength="3" required></label>
+    <label>Password<input type="password" name="password" minlength="6" required></label>
+    <button class="btn primary" type="submit">Create account</button>
+    <p class="auth-foot">This creates a homeowner account. Homeowners can add household members after signing in.</p>
+    <p class="auth-foot"><a href="{{ url_for('login') }}">Back to sign in</a></p>
+  </form>
+</section>
+{% endblock %}

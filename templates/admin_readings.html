@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Meter Reading Records - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">ADMINISTRATION</p><h1>Meter Reading Records</h1></div></header>
+<section class="content admin-content">
+  <article class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>Household</th><th>Date</th><th>Meter reading</th><th>Consumption</th><th>Verification</th><th>Notes</th></tr></thead><tbody>
+    {% for reading in readings %}
+    <tr><td>{{ reading.household_name }}</td><td>{{ reading.reading_date }}</td><td>{{ "%.2f"|format(reading.meter_reading) }}</td><td>{{ "%.2f"|format(reading.kwh_used) }} kWh</td><td>{{ reading.verification_status|title }}</td><td>{{ reading.notes or "—" }}</td></tr>
+    {% else %}<tr><td colspan="6">No meter reading records.</td></tr>{% endfor %}
+  </tbody></table></div></article>
+</section>
+{% endblock %}

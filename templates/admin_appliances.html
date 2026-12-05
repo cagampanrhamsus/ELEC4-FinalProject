@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Appliance Management - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">ADMINISTRATION</p><h1>Appliance Management</h1></div></header>
+<section class="content admin-content">
+  <article class="panel admin-form-panel">
+    <div class="panel-head"><div><p class="eyebrow">APPLIANCE CATALOG</p><h2>Add appliance</h2></div></div>
+    <form class="form-grid" method="post" action="{{ url_for('admin_action') }}">
+      <input type="hidden" name="action" value="create_appliance"><input type="hidden" name="section" value="appliances">
+      <label>Appliance name<input name="name" required></label>
+      <label>Default wattage (W)<input name="wattage" type="number" min="1" step="1" required></label>
+      <div class="form-action"><button class="btn primary" type="submit">Add appliance</button></div>
+    </form>
+  </article>
+  <article class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>Appliance</th><th>Default wattage</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    {% for appliance in appliances %}
+    <tr>
+      <form id="appliance-{{ appliance.id }}" method="post" action="{{ url_for('admin_action') }}"><input type="hidden" name="action" value="update_appliance"><input type="hidden" name="section" value="appliances"><input type="hidden" name="id" value="{{ appliance.id }}"></form>
+      <td><input class="table-input" form="appliance-{{ appliance.id }}" name="name" value="{{ appliance.name }}" required></td>
+      <td><input class="table-input narrow-input" form="appliance-{{ appliance.id }}" name="wattage" type="number" min="1" step="1" value="{{ appliance.wattage }}" required></td>
+      <td><span class="status {{ 'paid' if appliance.is_active else 'inactive' }}">{{ "Active" if appliance.is_active else "Inactive" }}</span></td>
+      <td class="action-cell"><button class="btn small" form="appliance-{{ appliance.id }}" type="submit">Save</button>
+        <form class="inline-form" method="post" action="{{ url_for('admin_action') }}"><input type="hidden" name="action" value="toggle_appliance"><input type="hidden" name="section" value="appliances"><input type="hidden" name="id" value="{{ appliance.id }}"><input type="hidden" name="is_active" value="{{ 0 if appliance.is_active else 1 }}"><button class="btn small" type="submit">{{ "Deactivate" if appliance.is_active else "Activate" }}</button></form>
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="4">No appliances in the catalog.</td></tr>{% endfor %}
+  </tbody></table></div></article>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Electricity Rate Management - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">RATE SCHEDULE</p><h1>Electricity Rate Management</h1></div></header>
+<section class="content">
+  <article class="panel">
+    <div class="panel-head"><div><p class="eyebrow">CURRENT EFFECTIVE RATES</p><h2>Rates for assigned households</h2></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Household</th><th>Current rate</th></tr></thead><tbody>
+      {% for rate in current_rates %}<tr><td>{{ rate.household_name }}</td><td>₱{{ "%.4f"|format(rate.rate_per_kwh) }}/kWh</td>
+      {% else %}<tr><td colspan="2">No households are assigned to your provider.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </article>
+  <article class="panel utility-form-panel">
+    <div class="panel-head"><div><p class="eyebrow">ADMIN APPROVAL REQUIRED</p><h2>Propose a rate change</h2></div></div>
+    <p class="rate-note">A proposal does not change current household rates until an administrator approves it.</p>
+    <form method="post" class="form-grid">
+      <label>Proposed rate (₱/kWh)<input type="number" name="rate_per_kwh" min="0.0001" step="0.0001" required></label>
+      <label>Effective date<input type="date" name="effective_date" min="{{ today }}" value="{{ today }}" required></label>
+      <button class="btn primary full" type="submit">Submit for approval</button>
+    </form>
+  </article>
+  <article class="panel table-panel">
+    <div class="panel-head"><div><p class="eyebrow">REQUEST HISTORY</p><h2>Rate proposals</h2></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Rate</th><th>Effective date</th><th>Status</th><th>Submitted</th></tr></thead><tbody>
+      {% for proposal in proposals %}
+      <tr><td>₱{{ "%.4f"|format(proposal.rate_per_kwh) }}/kWh</td><td>{{ proposal.effective_date }}</td><td><span class="status {{ 'inactive' if proposal.status == 'rejected' else '' }}">{{ proposal.status|title }}</span></td><td>{{ proposal.created_at }}</td></tr>
+      {% else %}<tr><td colspan="4">No rate proposals submitted.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </article>
+  <article class="panel table-panel">
+    <div class="panel-head"><div><p class="eyebrow">RATE HISTORY</p><h2>Applicable scheduled rates</h2></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Scope</th><th>Rate</th><th>Effective date</th></tr></thead><tbody>
+      {% for rate in rates %}
+      <tr><td>{{ rate.household_name or (provider.name if rate.utility_provider_id else "System-wide") }}</td><td>₱{{ "%.4f"|format(rate.rate_per_kwh) }}/kWh</td><td>{{ rate.effective_date }}</td></tr>
+      {% else %}<tr><td colspan="3">No applicable rate records.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}User Management - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">ADMINISTRATION</p><h1>User Management</h1></div></header>
+<section class="content admin-content">
+  <article class="panel admin-form-panel">
+    <div class="panel-head"><div><p class="eyebrow">NEW ACCOUNT</p><h2>Add homeowner or household member</h2></div></div>
+    <form class="form-grid" method="post" action="{{ url_for('admin_action') }}">
+      <input type="hidden" name="action" value="create_user"><input type="hidden" name="section" value="users">
+      <label>Name<input name="name" required></label>
+      <label>Username<input name="username" minlength="3" required></label>
+      <label>Password<input type="password" name="password" minlength="6" required></label>
+      <label>Account type<select name="role" required><option value="homeowner">Homeowner</option><option value="household_member">Household member</option></select></label>
+      <label>Household<select name="household_id" required><option value="">Select household</option>{% for household in households %}<option value="{{ household.id }}">{{ household.name }}</option>{% endfor %}</select></label>
+      <div class="form-action"><button class="btn primary" type="submit">Add account</button></div>
+    </form>
+  </article>
+  <article class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>Name</th><th>Username</th><th>Account type</th><th>Household</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    {% for user in users %}
+    <tr>
+      <form id="user-{{ user.id }}" method="post" action="{{ url_for('admin_action') }}"><input type="hidden" name="action" value="update_user"><input type="hidden" name="section" value="users"><input type="hidden" name="id" value="{{ user.id }}"></form>
+      <td><input class="table-input" form="user-{{ user.id }}" name="name" value="{{ user.name }}" required></td>
+      <td><input class="table-input" form="user-{{ user.id }}" name="username" value="{{ user.username }}" required></td>
+      <td><select class="table-input" form="user-{{ user.id }}" name="role"><option value="homeowner" {% if user.role == "homeowner" %}selected{% endif %}>Homeowner</option><option value="household_member" {% if user.role == "household_member" %}selected{% endif %}>Household member</option></select></td>
+      <td><select class="table-input" form="user-{{ user.id }}" name="household_id"><option value="">—</option>{% for household in households %}<option value="{{ household.id }}" {% if household.id == user.household_id %}selected{% endif %}>{{ household.name }}</option>{% endfor %}</select></td>
+      <td><span class="status {{ 'inactive' if not user.is_active else 'paid' }}">{{ "Active" if user.is_active else "Inactive" }}</span></td>
+      <td class="action-cell">
+        <input class="table-input password-input" form="user-{{ user.id }}" name="password" type="password" placeholder="New password (optional)">
+        <button class="btn small" form="user-{{ user.id }}" type="submit">Save</button>
+        <form class="inline-form" method="post" action="{{ url_for('admin_action') }}"><input type="hidden" name="action" value="set_user_active"><input type="hidden" name="section" value="users"><input type="hidden" name="id" value="{{ user.id }}"><input type="hidden" name="is_active" value="{{ 0 if user.is_active else 1 }}"><button class="btn small" type="submit">{{ "Deactivate" if user.is_active else "Activate" }}</button></form>
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="6">No homeowner or household member accounts found.</td></tr>{% endfor %}
+  </tbody></table></div></article>
+</section>
+{% endblock %}

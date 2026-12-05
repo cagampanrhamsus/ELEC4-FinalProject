@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}System Architecture - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">SYSTEM ARCHITECTURE</p><h1>VoltTrack</h1></div></header>
+<section class="content architecture">
+  <article class="panel"><div class="status-row"><span class="status">Live</span><span class="status inactive">Inactive</span><span class="status simulated">Simulated</span><span class="status planned">Planned</span></div><p>VoltTrack is a Python Flask electricity usage and bill-estimation system for homeowners and household members.</p></article>
+  <article class="architecture-board">
+    <div class="architecture-layer"><b>Users</b><span>Homeowners · Household members · Administrator</span></div><div class="connector">HTTPS · browser</div>
+    <div class="architecture-layer"><b>Hosting & delivery</b><span>PythonAnywhere / Render · Open-Meteo</span></div><div class="connector">HTTPS · JSON</div>
+    <div class="architecture-layer"><b>Frontend</b><span>Jinja templates · HTML · CSS · JavaScript</span></div><div class="connector">HTML / REST fetch</div>
+    <div class="architecture-layer"><b>Backend</b><span>Flask · routes · services · authentication</span></div><div class="connector">Python calls · SQL</div>
+    <div class="architecture-layer"><b>Data</b><span>SQLite · households · users · readings · bills · pipeline logs</span></div><div class="connector">REST · HTTPS</div>
+    <div class="architecture-layer"><b>External APIs</b><span>Open-Meteo weather API</span></div>
+  </article>
+  <div class="dashboard-grid">
+    <article class="panel"><h2>Runtime flow: Add a reading</h2><ol><li>Household submits the reading form.</li><li>API validates the date and positive meter value.</li><li>SQLite stores the record.</li><li>Dashboard updates usage and estimate.</li></ol></article>
+    <article class="panel"><h2>Runtime flow: Run pipeline</h2><ol><li>Authorized user starts the pipeline.</li><li>Acquire, validate, clean, process, store and serve execute.</li><li>Stage counts and timings are written to SQLite.</li><li>Pipeline page shows the latest run.</li></ol></article>
+  </div>
+  <article class="panel"><h2>Build & deployment</h2><p>Local development → GitHub → Render/Railway/PythonAnywhere → live HTTPS URL</p><p><strong>Not built yet:</strong> payment and SMS services; no fee collection is required.</p></article>
+</section>
+{% endblock %}

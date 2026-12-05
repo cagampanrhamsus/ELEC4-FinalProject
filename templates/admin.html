@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">ADMIN</p><h1>Dashboard</h1></div></header>
+<section class="content admin-content">
+  <div class="metric-grid admin-metrics">
+    <article class="metric-card"><span>Total households</span><strong>{{ metrics.households }}</strong></article>
+    <article class="metric-card"><span>Homeowner &amp; member accounts</span><strong>{{ metrics.household_accounts }}</strong></article>
+    <article class="metric-card"><span>Total kWh consumption</span><strong>{{ "%.2f"|format(metrics.consumption) }} kWh</strong></article>
+    <article class="metric-card"><span>Estimated bills</span><strong>₱{{ "%.2f"|format(metrics.bills) }}</strong></article>
+  </div>
+</section>
+{% endblock %}

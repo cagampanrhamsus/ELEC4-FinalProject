@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Saving Suggestions - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">ENERGY EFFICIENCY</p><h1>Saving Suggestions</h1></div></header>
+<section class="content">
+  <div class="suggestion-list household-suggestions">
+    {% for tip in tips %}
+    <article class="panel suggestion-card">
+      <p class="eyebrow">ENERGY TIP</p>
+      <h2>{{ tip.title }}</h2>
+      <p>{{ tip.description }}</p>
+      {% if tip.top_appliances %}
+      <div class="table-wrap suggestion-appliances">
+        <table>
+          <thead><tr><th>Appliance</th><th>Wattage</th><th>Hours/day</th><th>Projected kWh/month</th></tr></thead>
+          <tbody>
+            {% for item in tip.top_appliances %}
+            <tr>
+              <td>{{ item.name }}</td>
+              <td>{{ "%.0f"|format(item.wattage) }} W</td>
+              <td>{{ "%.1f"|format(item.hours) }}</td>
+              <td>{{ "%.1f"|format(item.monthly_kwh) }} kWh</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </article>
+    {% else %}
+    <article class="panel"><h2>No suggestions are available yet.</h2><p>Check back later for energy-saving tips.</p></article>
+    {% endfor %}
+  </div>
+  {% if general_tips %}
+  <div class="suggestion-list household-suggestions">
+    {% for tip in general_tips %}
+    <article class="panel suggestion-card"><p class="eyebrow">ENERGY TIP</p><h2>{{ tip.title }}</h2><p>{{ tip.description }}</p></article>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

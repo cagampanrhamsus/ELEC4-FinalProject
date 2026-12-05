@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">OVERVIEW</p><h1>Good day, {{ session.user.name }}</h1></div><button class="icon-button" id="theme-toggle" title="Toggle theme">◐</button></header>
+<section class="content">
+  <div class="metric-grid">
+    <article class="metric-card"><span>Monthly usage</span><strong id="monthly-usage">{{ "%.2f"|format(monthly_kwh) }} kWh</strong><small class="good">Updated from readings</small></article>
+    <article class="metric-card"><span>Estimated bill</span><strong id="estimated-bill">₱{{ "%.2f"|format(estimated_bill) }}</strong><small>At ₱{{ "%.2f"|format(rate) }}/kWh</small></article>
+    <article class="metric-card"><span>Households</span><strong>{{ households|length }}</strong><small>In your scope</small></article>
+  </div>
+  <div class="dashboard-grid">
+    <article class="panel wide"><div class="panel-head"><div><p class="eyebrow">USAGE TREND</p><h2>Recent energy use</h2></div><span class="status">Live</span></div><canvas id="usage-chart" height="230"></canvas></article>
+    <article class="panel weather"><div class="panel-head"><div><p class="eyebrow">WEATHER</p><h2>Local conditions</h2></div></div><div id="weather-data" class="weather-value">Loading…</div></article>
+  </div>
+  <article class="panel table-panel"><div class="panel-head"><div><p class="eyebrow">LATEST ACTIVITY</p><h2>Meter readings</h2></div><a class="btn small" href="{{ url_for('readings_page') }}">Add reading</a></div>
+    <div class="table-wrap"><table><thead><tr><th>Date</th><th>Meter reading</th><th>kWh used</th><th>Notes</th></tr></thead><tbody>
+      {% for row in readings %}<tr><td>{{ row.reading_date }}</td><td>{{ "%.2f"|format(row.meter_reading) }}</td><td>{{ "%.2f"|format(row.kwh_used) }}</td><td>{{ row.notes or "—" }}</td></tr>{% else %}<tr><td colspan="4">No readings yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </article>
+</section>
+{% endblock %}

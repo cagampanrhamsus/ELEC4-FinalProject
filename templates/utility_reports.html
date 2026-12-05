@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Monthly Consumption Reports - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">USAGE ANALYTICS</p><h1>Monthly Consumption Reports</h1></div></header>
+<section class="content">
+  <article class="panel utility-trend-panel">
+    <div class="panel-head"><div><p class="eyebrow">{{ provider.name }}</p><h2>Provider-wide monthly consumption</h2></div></div>
+    {% if monthly_reports %}
+    <div class="trend-chart" role="img" aria-label="Monthly electricity consumption for assigned households">
+      {% for report in monthly_reports|reverse %}
+      {% set bar_height = (report.consumption / max_usage * 100)|round|int if max_usage > 0 else 0 %}
+      <div class="trend-column">
+        <span class="trend-value">{{ "%.1f"|format(report.consumption) }}</span>
+        <div class="trend-bar-wrap"><div class="trend-bar" style="height: {{ bar_height }}%"></div></div>
+        <span class="trend-month">{{ report.month }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}<p>No consumption records exist for assigned households.</p>{% endif %}
+  </article>
+  <article class="panel table-panel">
+    <div class="panel-head"><h2>Monthly provider totals</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Month</th><th>Total usage</th><th>Households</th><th>Readings</th></tr></thead><tbody>
+      {% for report in monthly_reports %}
+      <tr><td>{{ report.month }}</td><td>{{ "%.2f"|format(report.consumption) }} kWh</td><td>{{ report.household_count }}</td><td>{{ report.reading_count }}</td></tr>
+      {% else %}<tr><td colspan="4">No monthly totals available.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </article>
+  <article class="panel table-panel">
+    <div class="panel-head"><h2>Usage by household and month</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Month</th><th>Household</th><th>Usage</th></tr></thead><tbody>
+      {% for report in household_reports %}
+      <tr><td>{{ report.month }}</td><td>{{ report.household_name }}</td><td>{{ "%.2f"|format(report.consumption) }} kWh</td></tr>
+      {% else %}<tr><td colspan="3">No household usage reports available.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Saving Suggestions - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">CUSTOMER RECOMMENDATIONS</p><h1>Saving Suggestions</h1></div></header>
+<section class="content">
+  <article class="panel utility-form-panel">
+    <div class="panel-head"><div><p class="eyebrow">PUBLISH A TIP</p><h2>New electricity-saving recommendation</h2></div></div>
+    <form method="post" class="form-grid">
+      <input type="hidden" name="action" value="create">
+      <label class="full">Title<input name="title" maxlength="120" required></label>
+      <label class="full">Recommendation<textarea name="description" rows="3" maxlength="1000" required></textarea></label>
+      <button class="btn primary full" type="submit">Publish recommendation</button>
+    </form>
+  </article>
+  <div class="suggestion-list utility-suggestion-list">
+    {% for suggestion in suggestions %}
+    <article class="panel suggestion-card">
+      <form method="post" class="form-grid">
+        <input type="hidden" name="action" value="update"><input type="hidden" name="id" value="{{ suggestion.id }}">
+        <label>Title<input name="title" value="{{ suggestion.title }}" maxlength="120" required></label>
+        <label>Visibility<select name="is_active"><option value="1" {% if suggestion.is_active %}selected{% endif %}>Published</option><option value="0" {% if not suggestion.is_active %}selected{% endif %}>Hidden</option></select></label>
+        <label class="full">Recommendation<textarea name="description" rows="3" maxlength="1000" required>{{ suggestion.description }}</textarea></label>
+        <button class="btn small" type="submit">Save</button>
+      </form>
+      <form method="post" class="utility-delete-form" onsubmit="return confirm('Delete this recommendation?')">
+        <input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ suggestion.id }}">
+        <button class="btn small danger" type="submit">Delete</button>
+      </form>
+    </article>
+    {% else %}<article class="panel"><p>You have not published any provider recommendations yet.</p></article>{% endfor %}
+  </div>
+</section>
+{% endblock %}

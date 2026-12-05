@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{% if session.user.role == 'household_member' %}View Appliances{% else %}Appliance Management{% endif %} - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">HOUSEHOLD LOAD</p><h1>{% if session.user.role == 'household_member' %}View Appliances{% else %}Appliance Management{% endif %}</h1></div></header>
+<section class="content">
+  <div class="metric-grid household-metrics">
+    <article class="metric-card"><span>Estimated daily usage</span><strong>{{ "%.2f"|format(daily_kwh) }} kWh</strong><small>Based on wattage and daily hours</small></article>
+    <article class="metric-card"><span>Estimated 30-day usage</span><strong>{{ "%.2f"|format(monthly_kwh) }} kWh</strong><small>At ₱{{ "%.2f"|format(rate) }}/kWh: ₱{{ "%.2f"|format(monthly_kwh * rate) }}</small></article>
+  </div>
+  {% if session.user.role == 'homeowner' %}
+  <div class="layout-two household-appliance-layout">
+    <article class="panel">
+      <div class="panel-head"><div><p class="eyebrow">NEW APPLIANCE</p><h2>Add an appliance</h2></div></div>
+      <form method="post" class="form-grid">
+        <input type="hidden" name="action" value="add">
+        <label class="full">Appliance name<input name="name" maxlength="100" required></label>
+        <label>Wattage<input type="number" name="wattage" min="0.01" step="0.01" required></label>
+        <label>Hours per day<input type="number" name="hours_per_day" min="0" max="24" step="0.25" required></label>
+        <button class="btn primary full" type="submit">Add appliance</button>
+      </form>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><div><p class="eyebrow">YOUR LIST</p><h2>Appliance details</h2></div></div>
+      <div class="appliance-table">
+        <div class="appliance-edit-row appliance-header"><span>Appliance</span><span>Wattage</span><span>Hours/day</span><span>Actions</span><span class="sr-only">Actions</span></div>
+        {% for appliance in appliances %}
+        <form method="post" class="appliance-edit-row">
+          <input type="hidden" name="id" value="{{ appliance.id }}">
+          <label class="cell-name"><span class="sr-only">Appliance name</span><input class="table-input" name="name" value="{{ appliance.name }}" maxlength="100" required></label>
+          <label class="cell-wattage"><span class="sr-only">Wattage</span><input class="table-input narrow-input" type="number" name="wattage" min="0.01" step="0.01" value="{{ appliance.wattage }}" required></label>
+          <label class="cell-hours"><span class="sr-only">Hours per day</span><input class="table-input narrow-input" type="number" name="hours_per_day" min="0" max="24" step="0.25" value="{{ appliance.hours_per_day }}" required></label>
+          <button class="btn small" type="submit" name="action" value="update">Save</button>
+          <button class="btn small danger" type="submit" name="action" value="delete" onclick="return confirm('Delete this appliance?')">Delete</button>
+        </form>
+        {% else %}
+        <p class="rate-note">No appliances yet. Add one to estimate your household load.</p>
+        {% endfor %}
+      </div>
+    </article>
+  </div>
+  {% else %}
+  <article class="panel table-panel"><div class="panel-head"><div><p class="eyebrow">READ ONLY</p><h2>Household appliances</h2></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Appliance</th><th>Wattage</th><th>Hours/day</th><th>Estimated daily usage</th></tr></thead><tbody>
+      {% for appliance in appliances %}
+      <tr><td>{{ appliance.name }}</td><td>{{ "%.2f"|format(appliance.wattage) }} W</td><td>{{ "%.2f"|format(appliance.hours_per_day) }}</td><td>{{ "%.3f"|format(appliance.wattage * appliance.hours_per_day / 1000) }} kWh</td></tr>
+      {% else %}<tr><td colspan="4">No appliances have been added to this household.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </article>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Utility Provider Application - VoltTrack{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-brand"><span class="brand-mark large">V</span><div><strong>VoltTrack</strong><small>Electricity intelligence</small></div></div>
+  <form class="auth-card" method="post">
+    <p class="eyebrow">UTILITY PROVIDER</p><h1>Apply for access</h1>
+    {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+    {% if success %}<div class="alert success">{{ success }}</div>{% endif %}
+    <label>Contact person's name<input name="name" required></label>
+    <label>Provider / organization name<input name="organization" required></label>
+    <label>Username<input name="username" minlength="3" required></label>
+    <label>Password<input type="password" name="password" minlength="6" required></label>
+    <label>Contact details<input name="contact" placeholder="Email or phone"></label>
+    <label>Business address<input name="address"></label>
+    <button class="btn primary" type="submit">Submit application</button>
+    <p class="auth-foot">Applications require administrator approval.</p>
+    <p class="auth-foot"><a href="{{ url_for('login') }}">Back to sign in</a></p>
+  </form>
+</section>
+{% endblock %}

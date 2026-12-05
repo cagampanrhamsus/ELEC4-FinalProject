@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Monthly Reports - VoltTrack{% endblock %}
+{% block content %}
+<header class="topbar"><div><p class="eyebrow">ADMINISTRATION</p><h1>Monthly Reports</h1></div></header>
+<section class="content admin-content">
+  <article class="panel table-panel"><div class="panel-head"><div><p class="eyebrow">USAGE TRENDS</p><h2>Monthly electricity usage</h2></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Month</th><th>Total electricity usage</th><th>Readings</th></tr></thead><tbody>
+      {% for report in monthly_reports %}
+      <tr><td>{{ report.month }}</td><td>{{ "%.2f"|format(report.consumption) }} kWh</td><td>{{ report.reading_count }}</td></tr>
+      {% else %}<tr><td colspan="3">No monthly usage data available.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </article>
+</section>
+{% endblock %}
