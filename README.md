@@ -159,7 +159,7 @@ Test accounts:
 | homeowner | houseowner123 | Homeowner |
 | raven@gmail.com | raven123 | household |
 
-Passwords are stored using Werkzeug password hashes, never plaintext.
+Passwords are stored using Werkzeug password hashes, never plaintext..
 
 ## 13. Testing
 
