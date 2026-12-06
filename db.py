@@ -235,7 +235,8 @@ def init_db(database):
     if "utility_provider_id" not in existing_columns["households"]:
         db.execute("ALTER TABLE households ADD COLUMN utility_provider_id INTEGER")
     if "join_code" not in existing_columns["households"]:
-        db.execute("ALTER TABLE households ADD COLUMN join_code TEXT UNIQUE")
+        # SQLite cannot ALTER TABLE ADD COLUMN with UNIQUE, so add it plain.
+        db.execute("ALTER TABLE households ADD COLUMN join_code TEXT")
         # Give pre-existing households a join code so members can join them.
         import secrets as _secrets
         for row in db.execute("SELECT id FROM households WHERE join_code IS NULL").fetchall():
@@ -243,8 +244,10 @@ def init_db(database):
                 "UPDATE households SET join_code = ? WHERE id = ?",
                 (_secrets.token_hex(4).upper(), row["id"]),
             )
+        db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_households_join_code ON households(join_code)")
     if "email" not in existing_columns["users"]:
-        db.execute("ALTER TABLE users ADD COLUMN email TEXT UNIQUE")
+        db.execute("ALTER TABLE users ADD COLUMN email TEXT")
+        db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email)")
     if "verification_status" not in existing_columns["readings"]:
         db.execute("ALTER TABLE readings ADD COLUMN verification_status TEXT NOT NULL DEFAULT 'pending'")
     db.execute("UPDATE users SET role = 'household_member' WHERE role = 'household'")
