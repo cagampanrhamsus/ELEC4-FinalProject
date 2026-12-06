@@ -87,7 +87,9 @@ def close_db(error=None):
 
 
 def init_db(database):
-    os.makedirs(os.path.dirname(database), exist_ok=True)
+    database_dir = os.path.dirname(database)
+    if database_dir:
+        os.makedirs(database_dir, exist_ok=True)
     db = sqlite3.connect(database)
     db.row_factory = sqlite3.Row
     db.executescript(

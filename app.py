@@ -158,7 +158,9 @@ def _household_rate(db, household_id):
 @app.before_request
 def ensure_database():
     if not getattr(app, "_database_ready", False):
-        os.makedirs(os.path.dirname(app.config["DATABASE"]), exist_ok=True)
+        database_dir = os.path.dirname(app.config["DATABASE"])
+        if database_dir:
+            os.makedirs(database_dir, exist_ok=True)
         init_db(app.config["DATABASE"])
         app._database_ready = True
 
