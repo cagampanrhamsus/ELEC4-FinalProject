@@ -111,12 +111,14 @@ def init_db(database):
             city TEXT,
             current_rate REAL DEFAULT 12.0,
             utility_provider_id INTEGER,
+            join_code TEXT UNIQUE,
             FOREIGN KEY(utility_provider_id) REFERENCES utility_providers(id)
         );
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
             username TEXT UNIQUE NOT NULL,
+            email TEXT UNIQUE,
             password_hash TEXT NOT NULL,
             role TEXT NOT NULL,
             household_id INTEGER,
@@ -232,6 +234,17 @@ def init_db(database):
         db.execute("ALTER TABLE users ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1")
     if "utility_provider_id" not in existing_columns["households"]:
         db.execute("ALTER TABLE households ADD COLUMN utility_provider_id INTEGER")
+    if "join_code" not in existing_columns["households"]:
+        db.execute("ALTER TABLE households ADD COLUMN join_code TEXT UNIQUE")
+        # Give pre-existing households a join code so members can join them.
+        import secrets as _secrets
+        for row in db.execute("SELECT id FROM households WHERE join_code IS NULL").fetchall():
+            db.execute(
+                "UPDATE households SET join_code = ? WHERE id = ?",
+                (_secrets.token_hex(4).upper(), row["id"]),
+            )
+    if "email" not in existing_columns["users"]:
+        db.execute("ALTER TABLE users ADD COLUMN email TEXT UNIQUE")
     if "verification_status" not in existing_columns["readings"]:
         db.execute("ALTER TABLE readings ADD COLUMN verification_status TEXT NOT NULL DEFAULT 'pending'")
     db.execute("UPDATE users SET role = 'household_member' WHERE role = 'household'")
@@ -269,23 +282,24 @@ def init_db(database):
 
 def seed_database(db):
     import random
+    import secrets
     from datetime import date, timedelta
 
     households = []
     for i in range(1, 21):
         cur = db.execute(
-            "INSERT INTO households(name,address,city,current_rate) VALUES (?, ?, ?, ?)",
-            (f"Household {i:02d}", f"Block {i}, Poblacion", "Urdaneta City", 12.0 + (i % 4) * 0.25),
+            "INSERT INTO households(name,address,city,current_rate,join_code) VALUES (?, ?, ?, ?, ?)",
+            (f"Household {i:02d}", f"Block {i}, Poblacion", "Urdaneta City", 12.0 + (i % 4) * 0.25, secrets.token_hex(4).upper()),
         )
         households.append(cur.lastrowid)
 
-    users = [("Administrator", "admin", "admin123", "admin", households[0])]
+    users = [("Administrator", "admin", "admin123", "admin", households[0], None)]
     for i, household_id in enumerate(households):
-        users.append((f"Homeowner {i+1:02d}", f"household{i+1:02d}", "house123", "homeowner", household_id))
-    for name, username, password, role, household_id in users:
+        users.append((f"Homeowner {i+1:02d}", f"household{i+1:02d}", "house123", "homeowner", household_id, f"household{i+1:02d}@example.com"))
+    for name, username, password, role, household_id, email in users:
         db.execute(
-            "INSERT INTO users(name,username,password_hash,role,household_id) VALUES (?, ?, ?, ?, ?)",
-            (name, username, generate_password_hash(password), role, household_id),
+            "INSERT INTO users(name,username,email,password_hash,role,household_id) VALUES (?, ?, ?, ?, ?, ?)",
+            (name, username, email, generate_password_hash(password), role, household_id),
         )
 
     random.seed(42)

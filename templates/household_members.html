@@ -3,6 +3,13 @@
 {% block content %}
 <header class="topbar"><div><p class="eyebrow">HOUSEHOLD ACCESS</p><h1>Household Member Management</h1></div></header>
 <section class="content">
+  {% if household %}
+  <article class="panel">
+    <div class="panel-head"><div><p class="eyebrow">INVITE MEMBERS</p><h2>Joining code for {{ household.name }}</h2></div></div>
+    <p>Share this joining code with your household members. They can register at <strong>/join</strong> using it to view this household's appliances, readings, bills, trends, and saving suggestions.</p>
+    <p style="font-size:1.4rem;letter-spacing:.15em"><strong>{{ household.join_code }}</strong></p>
+  </article>
+  {% endif %}
   <article class="panel member-create-panel">
     <div class="panel-head"><div><p class="eyebrow">ADD A MEMBER</p><h2>Create a household login</h2></div></div>
     <form method="post" class="form-grid">

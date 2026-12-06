@@ -2,16 +2,26 @@
 {% block title %}Create account - VoltTrack{% endblock %}
 {% block content %}
 <section class="auth-shell">
-  <div class="auth-brand"><span class="brand-mark large">V</span><div><strong>VoltTrack</strong><small>Electricity intelligence</small></div></div>
+  <div class="auth-brand"><span class="brand-mark large">V</span>
+    <div><strong>VoltTrack</strong><small>Electricity intelligence</small></div>
+  </div>
   <form class="auth-card" method="post">
-    <p class="eyebrow">NEW HOUSEHOLD</p><h1>Create account</h1>
+    <p class="eyebrow">NEW HOUSEHOLD OWNER</p>
+    <h1>Create account</h1>
     {% if error %}<div class="alert">{{ error }}</div>{% endif %}
     <label>Full name<input name="name" required></label>
+    <label>Email<input type="email" name="email" required></label>
     <label>Username<input name="username" minlength="3" required></label>
     <label>Password<input type="password" name="password" minlength="6" required></label>
-    <button class="btn primary" type="submit">Create account</button>
-    <p class="auth-foot">This creates a homeowner account. Homeowners can add household members after signing in.</p>
-    <p class="auth-foot"><a href="{{ url_for('login') }}">Back to sign in</a></p>
+    <p class="auth-foot" style="margin-top:12px">Household profile</p>
+    <label>Household name<input name="household_name" placeholder="e.g. Cagampan Household" required></label>
+    <label>Address<input name="address" placeholder="e.g. Block 1, Poblacion"></label>
+    <label>City<input name="city" value="Urdaneta City"></label>
+    <button class="btn primary" type="submit">Create account and household</button>
+    <p class="auth-foot">This creates a homeowner account as the primary owner of a new household. You will receive a
+      joining code to invite household members.</p>
+    <p class="auth-foot"><a href="{{ url_for('login') }}">Back to sign in</a> · <a
+        href="{{ url_for('join_household') }}">Join an existing household</a></p>
   </form>
 </section>
 {% endblock %}

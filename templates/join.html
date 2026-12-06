@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Join a household - VoltTrack{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-brand"><span class="brand-mark large">V</span><div><strong>VoltTrack</strong><small>Electricity intelligence</small></div></div>
+  <form class="auth-card" method="post">
+    <p class="eyebrow">HOUSEHOLD MEMBER</p><h1>Join a household</h1>
+    {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+    <label>Full name<input name="name" required></label>
+    <label>Email<input type="email" name="email" required></label>
+    <label>Username<input name="username" minlength="3" required></label>
+    <label>Password<input type="password" name="password" minlength="6" required></label>
+    <label>Household joining code<input name="join_code" required placeholder="e.g. A1B2C3D4"></label>
+    <button class="btn primary" type="submit">Join household</button>
+    <p class="auth-foot">Ask the homeowner for their household joining code. Members can view appliances, readings, bills, trends, and saving suggestions.</p>
+    <p class="auth-foot"><a href="{{ url_for('login') }}">Back to sign in</a> · <a href="{{ url_for('register') }}">Create a homeowner account</a></p>
+  </form>
+</section>
+{% endblock %}

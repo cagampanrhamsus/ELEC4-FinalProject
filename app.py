@@ -336,24 +336,74 @@ def logout():
 def register():
     if request.method == "POST":
         name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
         username = request.form.get("username", "").strip().lower()
         password = request.form.get("password", "")
+        household_name = request.form.get("household_name", "").strip()
+        address = request.form.get("address", "").strip()
+        city = request.form.get("city", "").strip() or "Urdaneta City"
         if not name or len(username) < 3 or len(password) < 6:
             return render_template("register.html", error="Enter a name, 3-character username, and 6-character password.")
+        if "@" not in email or "." not in email.split("@")[-1]:
+            return render_template("register.html", error="Enter a valid email address.")
+        if not household_name:
+            return render_template("register.html", error="Enter a household name for your household profile.")
         db = get_db(app.config["DATABASE"])
         if db.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone():
             return render_template("register.html", error="Username already exists.")
+        if db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone():
+            return render_template("register.html", error="Email is already registered.")
+        import secrets
+        join_code = secrets.token_hex(4).upper()
         cursor = db.execute(
-            "INSERT INTO households(name, address, city, current_rate) VALUES (?, ?, ?, ?)",
-            (name + "'s Household", "New address", "Urdaneta City", 12.0),
+            "INSERT INTO households(name, address, city, current_rate, join_code) VALUES (?, ?, ?, ?, ?)",
+            (household_name, address or "New address", city, 12.0, join_code),
         )
         db.execute(
-            "INSERT INTO users(name, username, password_hash, role, household_id) VALUES (?, ?, ?, ?, ?)",
-            (name, username, generate_password_hash(password), "homeowner", cursor.lastrowid),
+            "INSERT INTO users(name, username, email, password_hash, role, household_id) VALUES (?, ?, ?, ?, ?, ?)",
+            (name, username, email, generate_password_hash(password), "homeowner", cursor.lastrowid),
         )
         db.commit()
+        flash(
+            "Account created. Your household joining code is " + join_code +
+            " — share it so household members can join your household.",
+            "success",
+        )
         return redirect(url_for("login"))
     return render_template("register.html")
+
+
+@app.route("/join", methods=["GET", "POST"])
+def join_household():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        username = request.form.get("username", "").strip().lower()
+        password = request.form.get("password", "")
+        join_code = request.form.get("join_code", "").strip().upper()
+        if not name or len(username) < 3 or len(password) < 6:
+            return render_template("join.html", error="Enter a name, 3-character username, and 6-character password.")
+        if "@" not in email or "." not in email.split("@")[-1]:
+            return render_template("join.html", error="Enter a valid email address.")
+        db = get_db(app.config["DATABASE"])
+        household = db.execute(
+            "SELECT id, name FROM households WHERE join_code = ?", (join_code,)
+        ).fetchone()
+        if not household:
+            return render_template("join.html", error="Invalid household joining code.")
+        if db.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone():
+            return render_template("join.html", error="Username already exists.")
+        if db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone():
+            return render_template("join.html", error="Email is already registered.")
+        db.execute(
+            "INSERT INTO users(name, username, email, password_hash, role, household_id) VALUES (?, ?, ?, ?, ?, ?)",
+            (name, username, email, generate_password_hash(password), "household_member", household["id"]),
+        )
+        _admin_log(db, "Household member joined", f"{username} joined {household['name']} via joining code")
+        db.commit()
+        flash("You joined " + household["name"] + ". Sign in to view household information.", "success")
+        return redirect(url_for("login"))
+    return render_template("join.html")
 
 
 @app.route("/register-provider", methods=["GET", "POST"])
@@ -1169,7 +1219,10 @@ def household_members_page():
         """,
         (household_id,),
     ).fetchall()
-    return render_template("household_members.html", members=members)
+    household = db.execute(
+        "SELECT name, join_code FROM households WHERE id = ?", (household_id,)
+    ).fetchone()
+    return render_template("household_members.html", members=members, household=household)
 
 
 @app.route("/bills")

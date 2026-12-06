@@ -1029,8 +1029,12 @@ class TestVoltTrack(unittest.TestCase):
             "/register",
             data={
                 "name": "New Homeowner",
+                "email": "newhomeowner@example.com",
                 "username": "newhomeowner",
                 "password": "secure123",
+                "household_name": "Cagampan Household",
+                "address": "Block 1, Poblacion",
+                "city": "Urdaneta City",
             },
         )
         self.assertEqual(response.status_code, 302)
@@ -1046,7 +1050,7 @@ class TestVoltTrack(unittest.TestCase):
                 """
             ).fetchone()
         self.assertEqual(account["role"], "homeowner")
-        self.assertEqual(account["name"], "New Homeowner's Household")
+        self.assertEqual(account["name"], "Cagampan Household")
 
     def test_admin_can_verify_reading_and_generate_rate_based_bill(self):
         self.login("admin", "admin123")
