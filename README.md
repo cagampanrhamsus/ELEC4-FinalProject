@@ -206,6 +206,6 @@ AI assistance was used for initial scaffolding and code review. Every generated 
 | Name | GitHub username | Role |
 |---|---|---|
 | Raven Kristian Abarintos | RavenKrisrian | Backend and database |
-| Rhamsus Joshua Cagampan | cagampanrhamsus | Frontend and API |
+| Rhamsus Joshua Cagampan | cagampanrhamsus | Frontend, API and deployment |
 | Member 3 | add-username | Pipeline, tests, and deployment |
 | Member 4 | add-username | Backend and database |
