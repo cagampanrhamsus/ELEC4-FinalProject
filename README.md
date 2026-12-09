@@ -151,21 +151,36 @@ The seed command initializes SQLite and, when no users exist, creates sample hou
 python -m scripts.seed
 ```
 
-Main seed data:
+Main seed data created when the database has no users:
 
-- households: 20 records
-- users: 20 homeowner accounts
-- readings: at least 120 records
-- bills: at least 120 records
+| Data | Seeded amount and details |
+|---|---|
+| Households | 20, named `Household 01` through `Household 20`; each gets a unique joining code |
+| Users | 20 homeowners, one assigned to each seeded household; the seed does not create household-member or administrator accounts |
+| Login names | `household01` through `household20` |
+| Password | `house123` for each seeded homeowner; stored as a Werkzeug password hash |
+| Meter readings | 7 per household: one baseline and 6 monthly readings (140 total) |
+| Bills | 6 monthly bill records per household (120 total) |
+| Household appliances | None are seeded; add them from Appliance Management |
 
-Test accounts:
+Seed/demo accounts:
 
-| Username | Password | Role |
-|---|---|---|
-| household01 | house123 | Homeowner |
-| household02 | house123 | Homeowner |
+| Username | Password | Role | Assigned household |
+|---|---|---|---|
+| `household01` | `house123` | Homeowner | `Household 01` |
+| `household02` | `house123` | Homeowner | `Household 02` |
+| `household03`–`household20` | `house123` | Homeowner | Matching numbered household |
 
-Seed passwords are stored using Werkzeug password hashes, never plaintext. Real account credentials are not included in the repository.
+The following accounts were present in the local working database on **2026-12-09**. They are not seed accounts, and the local database is excluded from Git, so these accounts will not appear in a fresh clone automatically.
+
+| Name | Username | Role | Assigned household | Password |
+|---|---|---|---|---|
+| Homeowner | `homeowner` | Homeowner | Homeowner's Household | Existing account password; not recoverable from its stored hash |
+| Raven Abarintos | `raven@gmail.com` | Household member | Homeowner's Household | Existing account password; not recoverable from its stored hash |
+| John Angelo De Vera | `angelo` | Household member | Homeowner's Household | Existing account password; not recoverable from its stored hash |
+| Adrian Manangan | `adrian` | Household member | Adrian's Household | Existing account password; not recoverable from its stored hash |
+
+Use the password set when each local account was created. Password hashes are one-way and are never shown in this README. To create the same named households and member accounts in a fresh database, register a homeowner, then create the additional households and members through **Household Member Management**.
 
 ### Multiple-household workflow
 
