@@ -96,10 +96,21 @@ class ProcessStage(PipelineStage):
 
 
 class StoreStage(PipelineStage):
-    def __init__(self):
+    def __init__(self, database=None):
         super().__init__("Store")
+        self.database = database
     def run(self, records):
-        return list(records), []
+        records = list(records)
+        if self.database is None:
+            return records, []
+
+        # Usage is the durable output consumed by dashboards and reports. Bills
+        # are deliberately left to the existing verified-reading workflow.
+        self.database.executemany(
+            "UPDATE readings SET kwh_used = ? WHERE id = ?",
+            [(row["kwh_used"], row["id"]) for row in records if row.get("id") is not None],
+        )
+        return records, []
 
 
 class ServeStage(PipelineStage):

@@ -101,18 +101,19 @@ automatically create a bill.
    | Acquire | Receives the readings loaded from SQLite. |
    | Validate | Rejects rows with invalid or missing values. |
    | Clean | Trims notes and removes duplicate household/date pairs. |
-   | Process | Produces temporary usage and estimated-bill values. |
-   | Store | Passes the processed rows onward. |
-   | Serve | Passes the rows onward for API/UI use. |
+   | Process | Calculates usage from consecutive meter readings and estimates the bill using the effective rate. |
+   | Store | Writes calculated usage back to each valid reading in SQLite. |
+   | Serve | Returns the processed rows and stage results to the API caller. |
 
 4. The server records the run and each stage's status, record counts, errors, and
    runtime in `pipeline_runs` and `pipeline_stages`.
-5. The page displays the stage results. Previous runs are listed below the
+5. The API returns the stage results and counts, including rejected or duplicate
+   rows. The page displays the stage results. Previous runs are listed below the
    visualization.
 
-**Current limitation:** The Store stage does not write the processed values back
-to the readings or bills tables. The Process stage's current usage calculation is
-a placeholder, not a calculation from consecutive meter readings.
+The Store stage updates `readings.kwh_used`; calculated bill estimates are
+returned with the processed rows. Persisted bills are still created separately
+from verified readings through the existing bill-generation workflow.
 
 ## 7. REST API request flow
 

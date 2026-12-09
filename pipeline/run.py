@@ -31,16 +31,17 @@ def run_pipeline(database):
             """
         )
     ]
-    stages = [AcquireStage(), ValidateStage(), CleanStage(), ProcessStage(), StoreStage(), ServeStage()]
+    stages = [AcquireStage(), ValidateStage(), CleanStage(), ProcessStage(), StoreStage(db), ServeStage()]
     started = datetime.now().isoformat(timespec="seconds")
     run_cursor = db.execute(
         "INSERT INTO pipeline_runs(started_at,finished_at,status,summary) VALUES (?, ?, ?, ?)",
         (started, None, "running", ""),
     )
     run_id = run_cursor.lastrowid
+    # Keep the run visible even if processing later fails.
+    db.commit()
     records = rows
     stage_logs = []
-    failed = False
     try:
         for stage in stages:
             log, records = stage.execute(records)
@@ -51,16 +52,30 @@ def run_pipeline(database):
             )
         db.execute(
             "UPDATE pipeline_runs SET finished_at=?, status=?, summary=? WHERE id=?",
-            (datetime.now().isoformat(timespec="seconds"), "done", f"{len(records)} records served", run_id),
+            (
+                datetime.now().isoformat(timespec="seconds"),
+                "done",
+                f"{len(records)} records served; {sum(stage['errors'] for stage in stage_logs)} errors",
+                run_id,
+            ),
         )
-    except Exception:
-        failed = True
+        db.commit()
+    except Exception as exc:
+        # Do not leave partially stored readings or stage logs behind.
+        db.rollback()
         db.execute(
             "UPDATE pipeline_runs SET finished_at=?, status=?, summary=? WHERE id=?",
-            (datetime.now().isoformat(timespec="seconds"), "failed", "Pipeline exception", run_id),
+            (datetime.now().isoformat(timespec="seconds"), "failed", f"Pipeline failed: {exc}", run_id),
         )
+        db.commit()
         raise
     finally:
-        db.commit()
         db.close()
-    return {"run_id": run_id, "status": "done" if not failed else "failed", "stages": stage_logs, "records_out": len(records)}
+    return {
+        "run_id": run_id,
+        "status": "done",
+        "stages": stage_logs,
+        "records_out": len(records),
+        "errors": sum(stage["errors"] for stage in stage_logs),
+        "records": records,
+    }
