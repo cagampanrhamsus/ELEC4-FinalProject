@@ -3,6 +3,7 @@
 {% block content %}
 <header class="topbar"><div><p class="eyebrow">COST PLANNING</p><h1>{% if session.user.role == 'household_member' %}View Estimated Bill{% else %}Bill Estimator{% endif %}</h1></div></header>
 <section class="content">
+  {% if households|length > 1 %}<form method="get" class="panel household-selector"><label>Estimate for household<select name="household_id" onchange="this.form.submit()">{% for item in households %}<option value="{{ item.id }}" {{ 'selected' if item.id == selected_household_id else '' }}>{{ item.name }}</option>{% endfor %}</select></label></form>{% elif households %}<p class="household-context">Household: <strong>{{ households[0].name }}</strong></p>{% endif %}
   <div class="layout-two">
     {% if session.user.role != 'household_member' %}
     <article class="panel">
@@ -10,6 +11,7 @@
       {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
       <p class="rate-note">Automatically estimated from {{ estimate_basis }}.</p>
       <form method="post" class="form-grid">
+        <input type="hidden" name="household_id" value="{{ selected_household_id or '' }}">
         <label class="full">Monthly consumption (kWh)<input type="number" name="monthly_kwh" min="0" step="0.01" value="{{ usage }}" required></label>
         <p class="full rate-note">Current effective rate: <strong>₱{{ "%.2f"|format(rate) }}/kWh</strong></p>
         <button class="btn primary full" type="submit">Calculate estimate</button>

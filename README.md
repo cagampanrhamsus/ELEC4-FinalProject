@@ -1,6 +1,6 @@
 # VoltTrack - Household Electricity Usage Tracker
 
-VoltTrack is a Python Flask system for household owners and household members to record electricity meter readings, estimate bills, monitor usage trends, and share household information. Administrators manage system-wide accounts, appliances, rates, records, and saving suggestions.
+VoltTrack is a Python Flask system for homeowners and household members to manage electricity usage. Homeowners can manage multiple named households, give each household its own members, appliances, and meter readings, and review separate estimates and trends. Household members see only the household they joined. Administrators manage system-wide accounts, rates, records, and saving suggestions.
 
 **Live URL:** add the deployed HTTPS URL here after hosting.
 
@@ -8,7 +8,7 @@ VoltTrack is a Python Flask system for household owners and household members to
 
 Households often keep meter readings and bills in separate notes, making it difficult to compare monthly usage or verify estimates. VoltTrack provides one searchable record and a clear Philippine-peso bill estimate at the configured electricity rate.
 
-**Objectives:** validate and store readings; calculate kWh usage and estimated bills; provide role-based dashboards; run a documented processing pipeline; integrate live weather; and expose tested REST endpoints.
+**Objectives:** validate and store household-specific readings; calculate kWh usage and estimated bills; provide role-based dashboards; run a documented processing pipeline; integrate live weather; and expose REST endpoints.
 
 **Users:** homeowners, household members, and administrators. Utility-provider access has been retired.
 
@@ -18,13 +18,19 @@ Households often keep meter readings and bills in separate notes, making it diff
 - Admin dashboard for household, account, consumption, and bill totals
 - Admin management of homeowner and household-member accounts, appliances, electricity rates, and saving suggestions
 - Admin views for meter-reading records, bill estimates, and monthly usage reports
+- Homeowners can create multiple named households, each with its own joining code and member accounts
+- Household membership, appliance inventory, meter readings, bill estimates, and monthly trends are scoped to the selected household
+- Homeowner pages include household selectors for appliance management, meter reading logs, bill estimates, and monthly trends
+- The homeowner dashboard summarizes usage and estimated bills across managed households, shows recent readings per household, and links directly to each household's workflows
 - Household pages for appliance tracking, meter readings, rate-based bill estimates, monthly trends, saving tips, billing history, and profile settings
-- Homeowner pages for appliance management, meter reading logs, bill estimates, monthly trends, saving suggestions, household-member management, and profile settings
+- Homeowner pages for saving suggestions, household-member management, and profile settings
 - Read-only household-member pages for shared appliances, meter readings, estimated bills, monthly trends, saving suggestions, and profile settings
+- Homeowners can create member logins directly or share each household's joining code for member registration
+- Existing databases are migrated on startup; missing household joining codes are generated for existing records
 - Monthly bill records and usage/bill estimates
 - Live Open-Meteo weather conditions
 - Processing pipeline page with stage counts and timing
-- Responsive dashboard and architecture/comparison pages
+- Responsive dashboard, processing pipeline, system architecture, and before/after comparison pages with dashboard screenshots
 
 ## 4. Tech stack
 
@@ -96,11 +102,11 @@ flowchart LR
 | Method | Path | Description | Request body | Sample response | Role |
 |---|---|---|---|---|---|
 | GET | `/api/health` | Server health | None | `{"status":"live"}` | Public |
-| GET | `/api/readings` | List readings | Query `limit` | JSON array | Admin; homeowner/member household-scoped |
-| POST | `/api/readings` | Create reading | `meter_reading`, `reading_date`, `notes` | Reading JSON, `201` | Admin, homeowner; household ownership is enforced |
-| GET | `/api/readings/:id` | Get reading | None | Reading JSON | Admin; homeowner/member household-scoped |
-| PUT | `/api/readings/:id` | Update reading | `meter_reading`, `reading_date`, `notes` | Reading JSON | Admin; homeowner's household only |
-| DELETE | `/api/readings/:id` | Delete reading | None | Empty, `204` | Admin; homeowner's household only |
+| GET | `/api/readings` | List readings | Query `limit`; homeowners may pass `household_id` | JSON array | Admin; homeowner's managed household; member's assigned household |
+| POST | `/api/readings` | Create reading | `meter_reading`, `reading_date`, `notes`; homeowners may pass `household_id` | Reading JSON, `201` | Admin, homeowner; household access is enforced |
+| GET | `/api/readings/:id` | Get reading | None | Reading JSON | Admin; homeowner's managed household/member's assigned household |
+| PUT | `/api/readings/:id` | Update reading | `meter_reading`, `reading_date`, `notes` | Reading JSON | Admin or homeowner managing the reading's household |
+| DELETE | `/api/readings/:id` | Delete reading | None | Empty, `204` | Admin or homeowner managing the reading's household |
 | GET | `/api/bills` | List bills | None | JSON array | Admin; homeowner/member household-scoped |
 | GET | `/api/weather` | Live local weather | None | Weather JSON | All signed-in roles |
 | POST | `/api/pipeline/run` | Execute pipeline | None | Stage status JSON | Admin |
@@ -127,7 +133,7 @@ python -m unittest discover -s tests -v
 python app.py
 ```
 
-Open `http://127.0.0.1:5000`.
+Open `http://127.0.0.1:5001` when running `python app.py`. For production, use the configured Gunicorn start command.
 
 ## 11. Environment variables
 
@@ -139,16 +145,16 @@ Open `http://127.0.0.1:5000`.
 
 ## 12. Database setup and sample data
 
-The seed command creates sample households, homeowner/admin accounts, readings, bills, and pipeline tables:
+The seed command initializes SQLite and, when no users exist, creates sample households, homeowner accounts, readings, bills, and pipeline data:
 
 ```powershell
 python -m scripts.seed
 ```
 
-Main tables:
+Main seed data:
 
 - households: 20 records
-- users: 20 homeowner accounts and one administrator
+- users: 20 homeowner accounts
 - readings: at least 120 records
 - bills: at least 120 records
 
@@ -156,10 +162,21 @@ Test accounts:
 
 | Username | Password | Role |
 |---|---|---|
-| homeowner | houseowner123 | Homeowner |
-| raven@gmail.com | raven123 | household |
+| household01 | house123 | Homeowner |
+| household02 | house123 | Homeowner |
 
-Passwords are stored using Werkzeug password hashes, never plaintext..
+Seed passwords are stored using Werkzeug password hashes, never plaintext. Real account credentials are not included in the repository.
+
+### Multiple-household workflow
+
+1. Open **Household Member Management** and create a household with a distinct name, such as “Raven's household.”
+2. Add members in that household's section, or share its unique joining code so members can register through `/join`.
+3. Use the household selector on **Appliance Management**, **Meter Reading Log**, **Bill Estimator**, and **Monthly Trends** to configure or review the chosen household.
+4. The homeowner dashboard provides an at-a-glance summary and direct links for every managed household. Household members remain limited to their assigned household.
+
+### Database migrations and IDs
+
+Database initialization adds newer household and reading fields to existing SQLite databases and backfills missing household joining codes. The current local database was also rekeyed so every populated table has primary IDs starting at 1 with no gaps. Foreign-key references were updated with the IDs, and each SQLite autoincrement counter was reset to the table's current row count. New rows continue from each table's next available ID. The local database and its backup are excluded from Git; a fresh clone initializes its own database.
 
 ## 13. Testing
 
@@ -176,13 +193,13 @@ Recommended platform: Render or PythonAnywhere.
 
 - Build command: `pip install -r requirements.txt`
 - Start command: `gunicorn app:app`
-- Set `SECRET_KEY` and `DATABASE_PATH=/tmp/usage.db` for a temporary file database, or use a hosted database.
+- Render configuration uses a persistent disk at `/var/data/usage.db`; set `SECRET_KEY` and `DATABASE_PATH` for other environments as needed.
 
 The server seeds automatically when the database has no users.
 
 ## 15. AI Slop vs. engineered comparison
 
-The `/compare` page shows a before/after dashboard and feature comparison.
+The `/compare` page shows the original plain dashboard screenshot beside the engineered VoltTrack dashboard and compares the design and implementation improvements. The image files are `static/images/dashboard-before.png` and `static/images/dashboard-after.png`.
 
 | Area | AI slop | Engineered |
 |---|---|---|
@@ -208,4 +225,4 @@ AI assistance was used for initial scaffolding and code review. Every generated 
 | Raven Kristian Abarintos | RavenKrisrian | Backend and database |
 | Rhamsus Joshua Cagampan | cagampanrhamsus | Frontend, API and deployment |
 | John Angelo De Vera | geelo23 | Pipeline, tests, and deployment |
-| Joshua A. Taeza| joshuataeza-c| Backend and database |
+| Joshua A. Taeza | joshuataeza-c | Backend and database |

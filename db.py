@@ -112,6 +112,7 @@ def init_db(database):
             current_rate REAL DEFAULT 12.0,
             utility_provider_id INTEGER,
             join_code TEXT UNIQUE,
+            created_by_user_id INTEGER,
             FOREIGN KEY(utility_provider_id) REFERENCES utility_providers(id)
         );
         CREATE TABLE IF NOT EXISTS users (
@@ -234,17 +235,20 @@ def init_db(database):
         db.execute("ALTER TABLE users ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1")
     if "utility_provider_id" not in existing_columns["households"]:
         db.execute("ALTER TABLE households ADD COLUMN utility_provider_id INTEGER")
+    if "created_by_user_id" not in existing_columns["households"]:
+        db.execute("ALTER TABLE households ADD COLUMN created_by_user_id INTEGER")
     if "join_code" not in existing_columns["households"]:
         # SQLite cannot ALTER TABLE ADD COLUMN with UNIQUE, so add it plain.
         db.execute("ALTER TABLE households ADD COLUMN join_code TEXT")
-        # Give pre-existing households a join code so members can join them.
-        import secrets as _secrets
-        for row in db.execute("SELECT id FROM households WHERE join_code IS NULL").fetchall():
-            db.execute(
-                "UPDATE households SET join_code = ? WHERE id = ?",
-                (_secrets.token_hex(4).upper(), row["id"]),
-            )
-        db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_households_join_code ON households(join_code)")
+    # Repair existing databases too: older schemas or interrupted migrations
+    # can already have the column while leaving existing households unassigned.
+    import secrets as _secrets
+    for row in db.execute("SELECT id FROM households WHERE join_code IS NULL OR join_code = ''").fetchall():
+        db.execute(
+            "UPDATE households SET join_code = ? WHERE id = ?",
+            (_secrets.token_hex(4).upper(), row["id"]),
+        )
+    db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_households_join_code ON households(join_code)")
     if "email" not in existing_columns["users"]:
         db.execute("ALTER TABLE users ADD COLUMN email TEXT")
         db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email)")
@@ -296,7 +300,7 @@ def seed_database(db):
         )
         households.append(cur.lastrowid)
 
-    users = [("Administrator", "admin", "admin123", "admin", households[0], None)]
+    users = []
     for i, household_id in enumerate(households):
         users.append((f"Homeowner {i+1:02d}", f"household{i+1:02d}", "house123", "homeowner", household_id, f"household{i+1:02d}@example.com"))
     for name, username, password, role, household_id, email in users:

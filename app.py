@@ -114,6 +114,35 @@ def _current_household_id(db):
     return row["household_id"] if row else None
 
 
+def _managed_household_id(db, requested_id=None):
+    """Return a household this homeowner is allowed to manage."""
+    current_id = _current_household_id(db)
+    try:
+        household_id = int(requested_id) if requested_id else current_id
+    except (TypeError, ValueError):
+        return None
+    if not household_id:
+        return None
+    row = db.execute(
+        "SELECT id FROM households WHERE id = ? AND (id = ? OR created_by_user_id = ?)",
+        (household_id, current_id, session["user"]["id"]),
+    ).fetchone()
+    return row["id"] if row else None
+
+
+def _managed_households(db):
+    current_id = _current_household_id(db)
+    if session["user"]["role"] == "homeowner":
+        return db.execute(
+            "SELECT id, name, join_code, city FROM households WHERE id = ? OR created_by_user_id = ? ORDER BY id",
+            (current_id, session["user"]["id"]),
+        ).fetchall()
+    return db.execute(
+        "SELECT id, name, join_code, city FROM households WHERE id = ?",
+        (current_id,),
+    ).fetchall() if current_id else []
+
+
 def _current_utility_provider(db):
     return db.execute(
         """
@@ -178,6 +207,31 @@ def dashboard():
         household_id = _current_household_id(db)
         today = date.today().isoformat()
         month = today[:7]
+        if role == "homeowner":
+            household_groups = []
+            for home in _managed_households(db):
+                hid = home["id"]
+                monthly = db.execute(
+                    "SELECT COALESCE(SUM(kwh_used), 0) FROM readings WHERE household_id = ? AND substr(reading_date, 1, 7) = ?",
+                    (hid, month),
+                ).fetchone()[0]
+                daily = db.execute(
+                    "SELECT COALESCE(SUM(kwh_used), 0) FROM readings WHERE household_id = ? AND reading_date = ?",
+                    (hid, today),
+                ).fetchone()[0]
+                rate = _household_rate(db, hid)
+                latest = db.execute(
+                    "SELECT * FROM readings WHERE household_id = ? ORDER BY reading_date DESC, id DESC LIMIT 4",
+                    (hid,),
+                ).fetchall()
+                household_groups.append({
+                    "household": home, "daily_kwh": daily, "monthly_kwh": monthly,
+                    "rate": rate, "estimated_bill": monthly * rate, "readings": latest,
+                })
+            return render_template(
+                "household_dashboard.html", household_groups=household_groups,
+                month=month, today=today,
+            )
         household = db.execute("SELECT * FROM households WHERE id = ?", (household_id,)).fetchone()
         daily_kwh = db.execute(
             "SELECT COALESCE(SUM(kwh_used), 0) FROM readings WHERE household_id = ? AND reading_date = ?",
@@ -415,7 +469,12 @@ def register_provider():
 @app.route("/readings")
 @login_required(("admin", "homeowner", "household_member"))
 def readings_page():
-    return render_template("readings.html")
+    db = get_db(app.config["DATABASE"])
+    households = _managed_households(db) if session["user"]["role"] in HOUSEHOLD_ROLES else []
+    selected = _managed_household_id(db, request.args.get("household_id")) if session["user"]["role"] in HOUSEHOLD_ROLES else None
+    if not selected and households:
+        selected = households[0]["id"]
+    return render_template("readings.html", households=households, selected_household_id=selected)
 
 
 @app.route("/utility/households")
@@ -757,7 +816,14 @@ def utility_settings_page():
 @login_required(HOUSEHOLD_ROLES)
 def household_appliances_page():
     db = get_db(app.config["DATABASE"])
-    household_id = _current_household_id(db)
+    households = _managed_households(db)
+    requested_id = request.form.get("household_id") if request.method == "POST" else request.args.get("household_id")
+    household_id = _managed_household_id(db, requested_id)
+    if not household_id and request.method == "GET" and households:
+        household_id = households[0]["id"]
+    if request.method == "POST" and not household_id:
+        flash("Choose a household you manage.", "error")
+        return redirect(url_for("household_appliances_page"))
     if request.method == "POST":
         if session["user"]["role"] == "household_member":
             flash("Household members can view appliances but only homeowners can manage them.", "error")
@@ -817,7 +883,7 @@ def household_appliances_page():
             return redirect(url_for("household_appliances_page"))
         db.commit()
         flash(message, "success")
-        return redirect(url_for("household_appliances_page"))
+        return redirect(url_for("household_appliances_page", household_id=household_id))
 
     appliances = db.execute(
         "SELECT * FROM household_appliances WHERE household_id = ? ORDER BY name",
@@ -828,6 +894,8 @@ def household_appliances_page():
     return render_template(
         "household_appliances.html",
         appliances=appliances,
+        households=households,
+        selected_household_id=household_id,
         daily_kwh=daily_kwh,
         monthly_kwh=daily_kwh * 30,
         rate=rate,
@@ -838,7 +906,15 @@ def household_appliances_page():
 @login_required(HOUSEHOLD_ROLES)
 def household_estimator_page():
     db = get_db(app.config["DATABASE"])
-    household_id = _current_household_id(db)
+    households = _managed_households(db)
+    requested_id = request.form.get("household_id") if request.method == "POST" else request.args.get("household_id")
+    household_id = _managed_household_id(db, requested_id)
+    if request.method == "POST" and session["user"]["role"] == "homeowner" and not household_id:
+        flash("Choose a household you manage.", "error")
+        return redirect(url_for("household_estimator_page"))
+    if not household_id and request.method == "GET" and households:
+        household_id = households[0]["id"]
+    household = db.execute("SELECT name FROM households WHERE id = ?", (household_id,)).fetchone() if household_id else None
     rate = _household_rate(db, household_id) if household_id else 0
     appliance_usage = db.execute(
         """
@@ -868,6 +944,9 @@ def household_estimator_page():
         estimated_bill=estimated_bill,
         estimate_basis=estimate_basis,
         error=error,
+        households=households,
+        selected_household_id=household_id,
+        selected_household_name=household["name"] if household else "Unassigned",
     )
 
 
@@ -875,7 +954,10 @@ def household_estimator_page():
 @login_required(HOUSEHOLD_ROLES)
 def household_trends_page():
     db = get_db(app.config["DATABASE"])
-    household_id = _current_household_id(db)
+    households = _managed_households(db)
+    household_id = _managed_household_id(db, request.args.get("household_id"))
+    if not household_id and households:
+        household_id = _current_household_id(db) or households[0]["id"]
     trends = db.execute(
         """
         SELECT substr(reading_date, 1, 7) AS billing_month, SUM(kwh_used) AS consumption
@@ -889,7 +971,10 @@ def household_trends_page():
     ).fetchall() if household_id else []
     trends = list(reversed(trends))
     max_usage = max((row["consumption"] for row in trends), default=0)
-    return render_template("household_trends.html", trends=trends, max_usage=max_usage)
+    return render_template(
+        "household_trends.html", trends=trends, max_usage=max_usage,
+        households=households, selected_household_id=household_id,
+    )
 
 
 @app.route("/household/suggestions")
@@ -1127,7 +1212,25 @@ def household_members_page():
     if request.method == "POST":
         action = request.form.get("action", "")
         try:
-            if action == "create":
+            if action == "create_household":
+                household_name = request.form.get("household_name", "").strip()
+                if not household_name:
+                    raise ValueError("Enter a name for the new household.")
+                import secrets
+                current = db.execute(
+                    "SELECT address, city, current_rate FROM households WHERE id = ?",
+                    (household_id,),
+                ).fetchone()
+                db.execute(
+                    "INSERT INTO households(name, address, city, current_rate, join_code, created_by_user_id) VALUES (?, ?, ?, ?, ?, ?)",
+                    (household_name, current["address"], current["city"], current["current_rate"], secrets.token_hex(4).upper(), session["user"]["id"]),
+                )
+                _admin_log(db, "Household created", household_name)
+                message = "Household created. You can now add its members below."
+            elif action == "create":
+                target_household_id = _managed_household_id(db, request.form.get("household_id"))
+                if not target_household_id:
+                    raise ValueError("Choose a household you manage.")
                 name = request.form.get("name", "").strip()
                 username = request.form.get("username", "").strip().lower()
                 password = request.form.get("password", "")
@@ -1140,11 +1243,14 @@ def household_members_page():
                     INSERT INTO users(name, username, password_hash, role, household_id)
                     VALUES (?, ?, ?, 'household_member', ?)
                     """,
-                    (name, username, generate_password_hash(password), household_id),
+                    (name, username, generate_password_hash(password), target_household_id),
                 )
                 _admin_log(db, "Household member added", f"{username} (user id {cursor.lastrowid})")
                 message = "Household member account created."
             elif action == "update":
+                target_household_id = _managed_household_id(db, request.form.get("household_id"))
+                if not target_household_id:
+                    raise ValueError("Choose a household you manage.")
                 member_id = int(request.form.get("id", ""))
                 name = request.form.get("name", "").strip()
                 username = request.form.get("username", "").strip().lower()
@@ -1154,7 +1260,7 @@ def household_members_page():
                     SELECT id FROM users
                     WHERE id = ? AND role = 'household_member' AND household_id = ?
                     """,
-                    (member_id, household_id),
+                    (member_id, target_household_id),
                 ).fetchone()
                 if not member:
                     raise ValueError("Household member not found.")
@@ -1169,16 +1275,19 @@ def household_members_page():
                     raise ValueError("New passwords must be at least 6 characters.")
                 db.execute(
                     "UPDATE users SET name = ?, username = ? WHERE id = ? AND household_id = ?",
-                    (name, username, member_id, household_id),
+                    (name, username, member_id, target_household_id),
                 )
                 if password:
                     db.execute(
                         "UPDATE users SET password_hash = ? WHERE id = ? AND household_id = ?",
-                        (generate_password_hash(password), member_id, household_id),
+                        (generate_password_hash(password), member_id, target_household_id),
                     )
                 _admin_log(db, "Household member updated", f"{username} (user id {member_id})")
                 message = "Household member account updated."
             elif action == "set_active":
+                target_household_id = _managed_household_id(db, request.form.get("household_id"))
+                if not target_household_id:
+                    raise ValueError("Choose a household you manage.")
                 member_id = int(request.form.get("id", ""))
                 is_active = int(request.form.get("is_active", ""))
                 if is_active not in (0, 1):
@@ -1188,7 +1297,7 @@ def household_members_page():
                     UPDATE users SET is_active = ?
                     WHERE id = ? AND role = 'household_member' AND household_id = ?
                     """,
-                    (is_active, member_id, household_id),
+                    (is_active, member_id, target_household_id),
                 )
                 if not cursor.rowcount:
                     raise ValueError("Household member not found.")
@@ -1210,19 +1319,18 @@ def household_members_page():
             flash("The username is already in use.", "error")
         return redirect(url_for("household_members_page"))
 
-    members = db.execute(
-        """
-        SELECT id, name, username, is_active
-        FROM users
-        WHERE role = 'household_member' AND household_id = ?
-        ORDER BY name
-        """,
-        (household_id,),
+    managed_households = db.execute(
+        "SELECT id, name, join_code FROM households WHERE id = ? OR created_by_user_id = ? ORDER BY id",
+        (household_id, session["user"]["id"]),
     ).fetchall()
-    household = db.execute(
-        "SELECT name, join_code FROM households WHERE id = ?", (household_id,)
-    ).fetchone()
-    return render_template("household_members.html", members=members, household=household)
+    household_groups = []
+    for managed in managed_households:
+        members = db.execute(
+            "SELECT id, name, username, is_active FROM users WHERE role = 'household_member' AND household_id = ? ORDER BY name",
+            (managed["id"],),
+        ).fetchall()
+        household_groups.append({"household": managed, "members": members})
+    return render_template("household_members.html", household_groups=household_groups)
 
 
 @app.route("/bills")
@@ -1241,7 +1349,7 @@ def bills_page():
 
 
 @app.route("/pipeline")
-@login_required(("admin",))
+@login_required(("admin", "homeowner", "household_member"))
 def pipeline_page():
     db = get_db(app.config["DATABASE"])
     runs = db.execute("SELECT * FROM pipeline_runs ORDER BY id DESC LIMIT 10").fetchall()
@@ -1966,7 +2074,9 @@ def api_readings_collection():
         limit = min(int(request.args.get("limit", 50)), 200)
         role = session["user"]["role"]
         if role in HOUSEHOLD_ROLES:
-            household_id = _current_household_id(db)
+            household_id = _managed_household_id(db, request.args.get("household_id"))
+            if role == "household_member":
+                household_id = _current_household_id(db)
             rows = db.execute(
                 "SELECT * FROM readings WHERE household_id = ? ORDER BY reading_date DESC, id DESC LIMIT ?",
                 (household_id, limit),
@@ -1988,7 +2098,7 @@ def api_readings_collection():
         return jsonify({"error": "meter_reading and reading_date are required"}), 400
     try:
         if session["user"]["role"] == "homeowner":
-            household_id = _current_household_id(db)
+            household_id = _managed_household_id(db, data.get("household_id"))
             if not household_id:
                 return jsonify({"error": "Homeowner account is not assigned to a household"}), 400
         else:
@@ -2035,7 +2145,7 @@ def api_reading(reading_id):
     if not row:
         return jsonify({"error": "Reading not found"}), 404
     if session["user"]["role"] in HOUSEHOLD_ROLES:
-        household_id = _current_household_id(db)
+        household_id = _managed_household_id(db, row["household_id"])
         if not household_id or row["household_id"] != household_id:
             return jsonify({"error": "Reading not found"}), 404
     if request.method == "GET":
@@ -2159,4 +2269,4 @@ def api_health():
 if __name__ == "__main__":
     os.makedirs("data", exist_ok=True)
     init_db(app.config["DATABASE"])
-    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5000")), debug=os.getenv("FLASK_DEBUG") == "1")
+    app.run(host="127.0.0.1", port=5001, debug=False)

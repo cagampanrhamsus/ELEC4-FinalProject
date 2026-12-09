@@ -3,6 +3,7 @@
 {% block content %}
 <header class="topbar"><div><p class="eyebrow">CONSUMPTION HISTORY</p><h1>Monthly Trends</h1></div></header>
 <section class="content">
+  {% if households|length > 1 %}<form method="get" class="panel household-selector"><label>Show trends for<select name="household_id" onchange="this.form.submit()">{% for item in households %}<option value="{{ item.id }}" {{ 'selected' if item.id == selected_household_id else '' }}>{{ item.name }}</option>{% endfor %}</select></label></form>{% elif households %}<p class="household-context">Household: <strong>{{ households[0].name }}</strong></p>{% endif %}
   <article class="panel trend-panel">
     <div class="panel-head"><div><p class="eyebrow">METERED USAGE</p><h2>Monthly electricity consumption</h2></div><span class="status">Last 12 recorded months</span></div>
     {% if trends %}

@@ -33,6 +33,9 @@
       <a href="{{ url_for('household_suggestions_page') }}" class="{% if request.endpoint == 'household_suggestions_page' %}active{% endif %}">Saving Suggestions</a>
       <a href="{{ url_for('household_members_page') }}" class="{% if request.endpoint == 'household_members_page' %}active{% endif %}">Household Member Management</a>
       <a href="{{ url_for('household_settings_page') }}" class="{% if request.endpoint == 'household_settings_page' %}active{% endif %}">Profile &amp; Settings</a>
+      <a href="{{ url_for('pipeline_page') }}" class="{% if request.endpoint == 'pipeline_page' %}active{% endif %}">Processing Pipeline</a>
+      <a href="{{ url_for('architecture_page') }}" class="{% if request.endpoint == 'architecture_page' %}active{% endif %}">System Architecture</a>
+      <a href="{{ url_for('compare_page') }}" class="{% if request.endpoint == 'compare_page' %}active{% endif %}">Before &amp; After</a>
       {% elif session.user.role == "household_member" %}
       <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
       <a href="{{ url_for('household_appliances_page') }}" class="{% if request.endpoint == 'household_appliances_page' %}active{% endif %}">View Appliances</a>
@@ -41,6 +44,9 @@
       <a href="{{ url_for('household_trends_page') }}" class="{% if request.endpoint == 'household_trends_page' %}active{% endif %}">Monthly Trends</a>
       <a href="{{ url_for('household_suggestions_page') }}" class="{% if request.endpoint == 'household_suggestions_page' %}active{% endif %}">Saving Suggestions</a>
       <a href="{{ url_for('household_settings_page') }}" class="{% if request.endpoint == 'household_settings_page' %}active{% endif %}">Profile &amp; Settings</a>
+      <a href="{{ url_for('pipeline_page') }}" class="{% if request.endpoint == 'pipeline_page' %}active{% endif %}">Processing Pipeline</a>
+      <a href="{{ url_for('architecture_page') }}" class="{% if request.endpoint == 'architecture_page' %}active{% endif %}">System Architecture</a>
+      <a href="{{ url_for('compare_page') }}" class="{% if request.endpoint == 'compare_page' %}active{% endif %}">Before &amp; After</a>
       {% endif %}
     </nav>
     <div class="sidebar-user">

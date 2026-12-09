@@ -3,6 +3,7 @@ __pycache__/
 .env
 *.py[cod]
 data/*.db
+data/*.before_id_resequence_*.bak
 flask_err.log
 flask_out.log
 debug_login.py

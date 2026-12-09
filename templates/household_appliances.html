@@ -3,6 +3,7 @@
 {% block content %}
 <header class="topbar"><div><p class="eyebrow">HOUSEHOLD LOAD</p><h1>{% if session.user.role == 'household_member' %}View Appliances{% else %}Appliance Management{% endif %}</h1></div></header>
 <section class="content">
+  {% if households|length > 1 %}<form method="get" class="panel household-selector"><label>Configure household<select name="household_id" onchange="this.form.submit()">{% for item in households %}<option value="{{ item.id }}" {{ 'selected' if item.id == selected_household_id else '' }}>{{ item.name }}</option>{% endfor %}</select></label></form>{% elif households %}<p class="household-context">Household: <strong>{{ households[0].name }}</strong></p>{% endif %}
   <div class="metric-grid household-metrics">
     <article class="metric-card"><span>Estimated daily usage</span><strong>{{ "%.2f"|format(daily_kwh) }} kWh</strong><small>Based on wattage and daily hours</small></article>
     <article class="metric-card"><span>Estimated 30-day usage</span><strong>{{ "%.2f"|format(monthly_kwh) }} kWh</strong><small>At ₱{{ "%.2f"|format(rate) }}/kWh: ₱{{ "%.2f"|format(monthly_kwh * rate) }}</small></article>
@@ -13,6 +14,7 @@
       <div class="panel-head"><div><p class="eyebrow">NEW APPLIANCE</p><h2>Add an appliance</h2></div></div>
       <form method="post" class="form-grid">
         <input type="hidden" name="action" value="add">
+        <input type="hidden" name="household_id" value="{{ selected_household_id }}">
         <label class="full">Appliance name<input name="name" maxlength="100" required></label>
         <label>Wattage<input type="number" name="wattage" min="0.01" step="0.01" required></label>
         <label>Hours per day<input type="number" name="hours_per_day" min="0" max="24" step="0.25" required></label>
@@ -25,6 +27,7 @@
         <div class="appliance-edit-row appliance-header"><span>Appliance</span><span>Wattage</span><span>Hours/day</span><span>Actions</span><span class="sr-only">Actions</span></div>
         {% for appliance in appliances %}
         <form method="post" class="appliance-edit-row">
+          <input type="hidden" name="household_id" value="{{ selected_household_id }}">
           <input type="hidden" name="id" value="{{ appliance.id }}">
           <label class="cell-name"><span class="sr-only">Appliance name</span><input class="table-input" name="name" value="{{ appliance.name }}" maxlength="100" required></label>
           <label class="cell-wattage"><span class="sr-only">Wattage</span><input class="table-input narrow-input" type="number" name="wattage" min="0.01" step="0.01" value="{{ appliance.wattage }}" required></label>

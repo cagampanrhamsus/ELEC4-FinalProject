@@ -3,43 +3,51 @@
 {% block content %}
 <header class="topbar"><div><p class="eyebrow">HOUSEHOLD ACCESS</p><h1>Household Member Management</h1></div></header>
 <section class="content">
-  {% if household %}
-  <article class="panel">
-    <div class="panel-head"><div><p class="eyebrow">INVITE MEMBERS</p><h2>Joining code for {{ household.name }}</h2></div></div>
-    <p>Share this joining code with your household members. They can register at <strong>/join</strong> using it to view this household's appliances, readings, bills, trends, and saving suggestions.</p>
-    <p style="font-size:1.4rem;letter-spacing:.15em"><strong>{{ household.join_code }}</strong></p>
-  </article>
-  {% endif %}
   <article class="panel member-create-panel">
-    <div class="panel-head"><div><p class="eyebrow">ADD A MEMBER</p><h2>Create a household login</h2></div></div>
+    <div class="panel-head"><div><p class="eyebrow">NEW HOUSEHOLD</p><h2>Create another household</h2></div></div>
     <form method="post" class="form-grid">
-      <input type="hidden" name="action" value="create">
-      <label>Name<input name="name" maxlength="100" required></label>
-      <label>Username<input name="username" minlength="3" maxlength="80" required></label>
-      <label>Password<input type="password" name="password" minlength="6" required></label>
-      <button class="btn primary" type="submit">Add member</button>
+      <input type="hidden" name="action" value="create_household">
+      <label>Household name<input name="household_name" maxlength="100" placeholder="e.g. Raven's household" required></label>
+      <button class="btn primary" type="submit">Create household</button>
     </form>
   </article>
-  <div class="member-list">
-    {% for member in members %}
-    <article class="panel member-card">
-      <div class="member-account-heading"><strong>{{ member.name }}</strong><span class="status {{ 'inactive' if not member.is_active else 'paid' }}">{{ "Active" if member.is_active else "Inactive" }}</span></div>
-      <form method="post" class="form-grid member-edit-form">
-        <input type="hidden" name="action" value="update"><input type="hidden" name="id" value="{{ member.id }}">
-        <label>Name<input name="name" value="{{ member.name }}" maxlength="100" required></label>
-        <label>Username<input name="username" value="{{ member.username }}" minlength="3" maxlength="80" required></label>
-        <label class="full">New password <small>Leave blank to keep the current password.</small><input type="password" name="password" minlength="6" autocomplete="new-password"></label>
-        <button class="btn small" type="submit">Save changes</button>
-      </form>
-      <form method="post" class="member-status-form">
-        <input type="hidden" name="action" value="set_active"><input type="hidden" name="id" value="{{ member.id }}">
-        <input type="hidden" name="is_active" value="{{ 0 if member.is_active else 1 }}">
-        <button class="btn small {{ 'danger' if member.is_active else 'primary' }}" type="submit">{{ "Deactivate" if member.is_active else "Reactivate" }}</button>
+  {% for group in household_groups %}
+  <section class="household-member-group">
+    <article class="panel">
+      <div class="panel-head"><div><p class="eyebrow">HOUSEHOLD</p><h2>{{ group.household.name }}</h2></div></div>
+      <p>Share this joining code with members of this household.</p>
+      <p style="font-size:1.4rem;letter-spacing:.15em"><strong>{{ group.household.join_code }}</strong></p>
+      <h3>Add a member</h3>
+      <form method="post" class="form-grid">
+        <input type="hidden" name="action" value="create"><input type="hidden" name="household_id" value="{{ group.household.id }}">
+        <label>Name<input name="name" maxlength="100" required></label>
+        <label>Username<input name="username" minlength="3" maxlength="80" required></label>
+        <label>Password<input type="password" name="password" minlength="6" required></label>
+        <button class="btn primary" type="submit">Add member</button>
       </form>
     </article>
-    {% else %}
-    <article class="panel"><p>No household member accounts yet. Add a member to give them view-only access to this household.</p></article>
-    {% endfor %}
-  </div>
+    <div class="member-list">
+      {% for member in group.members %}
+      <article class="panel member-card">
+        <div class="member-account-heading"><strong>{{ member.name }}</strong><span class="status {{ 'inactive' if not member.is_active else 'paid' }}">{{ "Active" if member.is_active else "Inactive" }}</span></div>
+        <form method="post" class="form-grid member-edit-form">
+          <input type="hidden" name="action" value="update"><input type="hidden" name="id" value="{{ member.id }}"><input type="hidden" name="household_id" value="{{ group.household.id }}">
+          <label>Name<input name="name" value="{{ member.name }}" maxlength="100" required></label>
+          <label>Username<input name="username" value="{{ member.username }}" minlength="3" maxlength="80" required></label>
+          <label class="full">New password <small>Leave blank to keep the current password.</small><input type="password" name="password" minlength="6" autocomplete="new-password"></label>
+          <button class="btn small" type="submit">Save changes</button>
+        </form>
+        <form method="post" class="member-status-form">
+          <input type="hidden" name="action" value="set_active"><input type="hidden" name="id" value="{{ member.id }}"><input type="hidden" name="household_id" value="{{ group.household.id }}">
+          <input type="hidden" name="is_active" value="{{ 0 if member.is_active else 1 }}">
+          <button class="btn small {{ 'danger' if member.is_active else 'primary' }}" type="submit">{{ "Deactivate" if member.is_active else "Reactivate" }}</button>
+        </form>
+      </article>
+      {% else %}
+      <article class="panel"><p>No members in this household yet.</p></article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
 </section>
 {% endblock %}

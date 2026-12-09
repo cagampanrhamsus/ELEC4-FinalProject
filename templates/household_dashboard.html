@@ -1,8 +1,27 @@
 {% extends "base.html" %}
 {% block title %}Household Dashboard - VoltTrack{% endblock %}
 {% block content %}
-<header class="topbar"><div><p class="eyebrow">HOUSEHOLD OVERVIEW</p><h1>Dashboard</h1></div></header>
+<header class="topbar"><div><p class="eyebrow">HOUSEHOLD OVERVIEW</p><h1>Dashboard</h1></div>{% if household_groups is defined %}<a class="btn primary" href="{{ url_for('household_members_page') }}">Manage households</a>{% endif %}</header>
 <section class="content">
+  {% if household_groups is defined %}
+  <div class="metric-grid household-metrics">
+    <article class="metric-card"><span>Households</span><strong>{{ household_groups|length }}</strong><small>Managed by you</small></article>
+    <article class="metric-card"><span>{{ month }} total usage</span><strong>{{ "%.2f"|format(household_groups|sum(attribute='monthly_kwh')) }} kWh</strong><small>Across your households</small></article>
+    <article class="metric-card"><span>{{ month }} estimated bills</span><strong>₱{{ "%.2f"|format(household_groups|sum(attribute='estimated_bill')) }}</strong><small>Combined estimate</small></article>
+    <article class="metric-card"><span>Today's usage</span><strong>{{ "%.2f"|format(household_groups|sum(attribute='daily_kwh')) }} kWh</strong><small>Across your households</small></article>
+  </div>
+  <div class="dashboard-grid"><article class="panel"><div class="panel-head"><div><p class="eyebrow">WORKFLOW</p><h2>Household setup</h2></div></div><p>Create a household, add its members, then record readings and configure appliances for that household.</p><div class="action-row"><a class="btn small" href="{{ url_for('household_members_page') }}">Household members</a><a class="btn small" href="{{ url_for('household_appliances_page') }}">Configure appliances</a><a class="btn small" href="{{ url_for('readings_page') }}">Record meter readings</a></div></article><article class="panel"><div class="panel-head"><div><p class="eyebrow">BILL PLANNING</p><h2>Estimate by household</h2></div></div><p>Each household keeps its own appliance list, reading history, rate, and bill estimate.</p><a class="btn small" href="{{ url_for('household_estimator_page') }}">Open bill estimator</a></article></div>
+  <div class="household-dashboard-list">
+    {% for group in household_groups %}
+    <article class="panel household-dashboard-card">
+      <div class="panel-head"><div><p class="eyebrow">HOUSEHOLD</p><h2>{{ group.household.name }}</h2><small>{{ group.household.city or "Location not set" }}</small></div><span class="status">₱{{ "%.2f"|format(group.rate) }}/kWh</span></div>
+      <div class="metric-grid household-metrics"><article class="metric-card"><span>Today's usage</span><strong>{{ "%.2f"|format(group.daily_kwh) }} kWh</strong></article><article class="metric-card"><span>{{ month }} usage</span><strong>{{ "%.2f"|format(group.monthly_kwh) }} kWh</strong></article><article class="metric-card"><span>Estimated bill</span><strong>₱{{ "%.2f"|format(group.estimated_bill) }}</strong></article></div>
+      <div class="action-row"><a class="btn small" href="{{ url_for('household_appliances_page', household_id=group.household.id) }}">Appliances</a><a class="btn small" href="{{ url_for('readings_page', household_id=group.household.id) }}">Meter readings</a><a class="btn small" href="{{ url_for('household_estimator_page', household_id=group.household.id) }}">Bill estimator</a></div>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Meter reading</th><th>Usage</th><th>Notes</th></tr></thead><tbody>{% for reading in group.readings %}<tr><td>{{ reading.reading_date }}</td><td>{{ "%.2f"|format(reading.meter_reading) }} kWh</td><td>{{ "%.2f"|format(reading.kwh_used) }} kWh</td><td>{{ reading.notes or "—" }}</td></tr>{% else %}<tr><td colspan="4">No readings yet. Add the first meter reading to start tracking this household.</td></tr>{% endfor %}</tbody></table></div>
+    </article>
+    {% else %}<article class="panel"><h2>No household assigned</h2><p>Create a household to start adding members, appliances, and meter readings.</p><a class="btn primary" href="{{ url_for('household_members_page') }}">Create household</a></article>{% endfor %}
+  </div>
+  {% else %}
   <div class="metric-grid household-metrics">
     <article class="metric-card"><span>Today's usage</span><strong>{{ "%.2f"|format(daily_kwh) }} kWh</strong><small>Recorded for {{ today }}</small></article>
     <article class="metric-card"><span>{{ month }} usage</span><strong>{{ "%.2f"|format(monthly_kwh) }} kWh</strong><small>Current calendar month</small></article>
@@ -19,5 +38,6 @@
       {% endfor %}
     </tbody></table></div>
   </article>
+  {% endif %}
 </section>
 {% endblock %}

@@ -199,7 +199,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const rows = await jsonFetch("/api/readings?limit=20");
+      const householdId = body.dataset.householdId;
+      const householdQuery = householdId ? `&household_id=${encodeURIComponent(householdId)}` : "";
+      const rows = await jsonFetch(`/api/readings?limit=20${householdQuery}`);
       if (!rows.length) {
         body.innerHTML = `<tr><td colspan="${canEdit || canDelete ? 5 : 4}">No meter readings have been submitted yet.</td></tr>`;
         return;

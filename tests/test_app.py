@@ -71,7 +71,6 @@ class TestVoltTrack(unittest.TestCase):
             "Profile &amp; Settings",
         ):
             self.assertIn(label.encode(), dashboard.data)
-        self.assertNotIn(b"Pipeline", dashboard.data)
         self.assertNotIn(b"User Management", dashboard.data)
 
         pages = {
@@ -561,6 +560,9 @@ class TestVoltTrack(unittest.TestCase):
             "Monthly Trends",
             "Saving Suggestions",
             "Profile &amp; Settings",
+            "Processing Pipeline",
+            "System Architecture",
+            "Before &amp; After",
         )
         self.assertEqual(navigation.count(b"<a "), len(expected_menu))
         for label in expected_menu:
@@ -631,7 +633,11 @@ class TestVoltTrack(unittest.TestCase):
         self.assertIn(b"Monthly electricity consumption", self.client.get("/household/trends").data)
         self.assertIn(b"Unplug idle devices", self.client.get("/household/suggestions").data)
         self.assertEqual(self.client.get("/household/members").status_code, 403)
-        self.assertEqual(self.client.get("/pipeline").status_code, 403)
+        self.assertEqual(self.client.get("/pipeline").status_code, 200)
+        self.assertEqual(self.client.get("/architecture").status_code, 200)
+        self.assertEqual(self.client.get("/compare").status_code, 200)
+        pipeline_page = self.client.get("/pipeline")
+        self.assertNotIn(b"run-pipeline", pipeline_page.data)
 
     def test_legacy_household_user_migrates_to_read_only_member(self):
         with app_module.app.app_context():

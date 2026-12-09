@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Pipeline - VoltTrack{% endblock %}
 {% block content %}
-<header class="topbar"><div><p class="eyebrow">DATA PROCESSING</p><h1>Processing pipeline</h1></div><button class="btn primary" id="run-pipeline">Run pipeline</button></header>
+<header class="topbar"><div><p class="eyebrow">DATA PROCESSING</p><h1>Processing pipeline</h1></div>{% if session.user.role == 'admin' %}<button class="btn primary" id="run-pipeline">Run pipeline</button>{% else %}<span class="status">View only — an administrator runs the pipeline</span>{% endif %}</header>
 <section class="content">
   <article class="panel"><div class="pipeline-flow"><div><b>Acquire</b><small>Readings</small></div><i>→</i><div><b>Validate</b><small>Types & ranges</small></div><i>→</i><div><b>Clean</b><small>Trim & deduplicate</small></div><i>→</i><div><b>Process</b><small>kWh & bill</small></div><i>→</i><div><b>Store</b><small>SQLite</small></div><i>→</i><div><b>Serve</b><small>API & UI</small></div></div></article>
   <div id="pipeline-result"></div>
