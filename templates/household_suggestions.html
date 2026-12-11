@@ -5,9 +5,9 @@
 <section class="content">
   <div class="suggestion-list household-suggestions">
     {% for tip in tips %}
-    <article class="panel suggestion-card">
-      <p class="eyebrow">ENERGY TIP</p>
-      <h2>{{ tip.title }}</h2>
+    <details class="panel suggestion-card">
+      <summary><span class="eyebrow">ENERGY TIP</span><span class="suggestion-summary-title">{{ tip.title }}</span><span class="suggestion-toggle" aria-hidden="true"></span></summary>
+      <div class="suggestion-details">
       <p>{{ tip.description }}</p>
       {% if tip.top_appliances %}
       <div class="table-wrap suggestion-appliances">
@@ -26,7 +26,8 @@
         </table>
       </div>
       {% endif %}
-    </article>
+      </div>
+    </details>
     {% else %}
     <article class="panel"><h2>No suggestions are available yet.</h2><p>Check back later for energy-saving tips.</p></article>
     {% endfor %}
@@ -34,7 +35,7 @@
   {% if general_tips %}
   <div class="suggestion-list household-suggestions">
     {% for tip in general_tips %}
-    <article class="panel suggestion-card"><p class="eyebrow">ENERGY TIP</p><h2>{{ tip.title }}</h2><p>{{ tip.description }}</p></article>
+    <details class="panel suggestion-card"><summary><span class="eyebrow">ENERGY TIP</span><span class="suggestion-summary-title">{{ tip.title }}</span><span class="suggestion-toggle" aria-hidden="true"></span></summary><div class="suggestion-details"><p>{{ tip.description }}</p></div></details>
     {% endfor %}
   </div>
   {% endif %}

@@ -1,21 +1,31 @@
 {% extends "base.html" %}
 {% block title %}System Architecture - VoltTrack{% endblock %}
 {% block content %}
-<header class="topbar"><div><p class="eyebrow">SYSTEM ARCHITECTURE</p><h1>VoltTrack</h1></div></header>
+<header class="topbar"><div><p class="eyebrow">SYSTEM ARCHITECTURE</p><h1>How VoltTrack works</h1><p class="architecture-subtitle">A view of the application layers, data flow, and connected services.</p></div></header>
 <section class="content architecture">
-  <article class="panel"><div class="status-row"><span class="status">Live</span><span class="status inactive">Inactive</span><span class="status simulated">Simulated</span><span class="status planned">Planned</span></div><p>VoltTrack is a Python Flask electricity usage and bill-estimation system for homeowners and household members.</p></article>
-  <article class="architecture-board">
-    <div class="architecture-layer"><b>Users</b><span>Homeowners · Household members</span></div><div class="connector">HTTPS · browser</div>
-    <div class="architecture-layer"><b>Hosting & delivery</b><span>PythonAnywhere / Render · Open-Meteo</span></div><div class="connector">HTTPS · JSON</div>
-    <div class="architecture-layer"><b>Frontend</b><span>Jinja templates · HTML · CSS · JavaScript</span></div><div class="connector">HTML / REST fetch</div>
-    <div class="architecture-layer"><b>Backend</b><span>Flask · routes · services · authentication</span></div><div class="connector">Python calls · SQL</div>
-    <div class="architecture-layer"><b>Data</b><span>SQLite · households · users · readings · bills · pipeline logs</span></div><div class="connector">REST · HTTPS</div>
-    <div class="architecture-layer"><b>External APIs</b><span>Open-Meteo weather API</span></div>
+  <article class="panel architecture-intro">
+    <div><p class="eyebrow">APPLICATION OVERVIEW</p><h2>Electricity usage and bill estimation</h2><p>VoltTrack helps homeowners and household members track readings, understand usage, and estimate electricity bills.</p></div>
+    <div class="architecture-legend" aria-label="Service status legend"><span><i class="live-dot"></i>Live</span><span><i class="inactive-dot"></i>Inactive</span><span><i class="simulated-dot"></i>Simulated</span><span><i class="planned-dot"></i>Planned</span></div>
   </article>
-  <div class="dashboard-grid">
-    <article class="panel"><h2>Runtime flow: Add a reading</h2><ol><li>Household submits the reading form.</li><li>API validates the date and positive meter value.</li><li>SQLite stores the record.</li><li>Dashboard updates usage and estimate.</li></ol></article>
-    <article class="panel"><h2>Runtime flow: Run pipeline</h2><ol><li>Authorized user starts the pipeline.</li><li>Acquire, validate, clean, process, store and serve execute.</li><li>Stage counts and timings are written to SQLite.</li><li>Pipeline page shows the latest run.</li></ol></article>
+
+  <div class="architecture-section-title"><div><p class="eyebrow">REQUEST AND DATA PATH</p><h2>Application layers</h2></div><span>From user input to stored results</span></div>
+  <article class="architecture-board" aria-label="VoltTrack application architecture">
+    <div class="architecture-node"><span class="architecture-step">01</span><div><small>PEOPLE</small><b>Homeowners & members</b><span>Manage households, readings, and bills</span></div></div>
+    <div class="architecture-connector"><span>HTTPS · browser</span><i aria-hidden="true">↓</i></div>
+    <div class="architecture-node"><span class="architecture-step">02</span><div><small>USER INTERFACE</small><b>VoltTrack web app</b><span>Jinja templates · HTML · CSS · JavaScript</span></div></div>
+    <div class="architecture-connector"><span>Forms · REST requests</span><i aria-hidden="true">↓</i></div>
+    <div class="architecture-node"><span class="architecture-step">03</span><div><small>APPLICATION</small><b>Flask backend</b><span>Routes · validation · authentication · services</span></div></div>
+    <div class="architecture-connector"><span>Python · SQL</span><i aria-hidden="true">↓</i></div>
+    <div class="architecture-node"><span class="architecture-step">04</span><div><small>STORAGE</small><b>SQLite database</b><span>Users · households · readings · bills · pipeline logs</span></div></div>
+    <aside class="architecture-external"><span class="architecture-external-icon" aria-hidden="true">↗</span><div><small>CONNECTED SERVICE</small><b>Open-Meteo</b><span>Weather data is requested by the backend over HTTPS.</span></div></aside>
+  </article>
+
+  <div class="architecture-section-title"><div><p class="eyebrow">RUNTIME EXAMPLES</p><h2>What happens behind the scenes</h2></div></div>
+  <div class="dashboard-grid architecture-flows">
+    <article class="panel architecture-flow-card"><span class="architecture-flow-number">01</span><h3>Add a meter reading</h3><ol><li><span>01</span>Household submits a reading.</li><li><span>02</span>Backend checks the date and meter value.</li><li><span>03</span>SQLite stores the record.</li><li><span>04</span>Dashboard refreshes usage and estimate.</li></ol></article>
+    <article class="panel architecture-flow-card"><span class="architecture-flow-number">02</span><h3>Run the processing pipeline</h3><ol><li><span>01</span>Authorized user starts a run.</li><li><span>02</span>Data moves through acquire, validate, clean, process, store, and serve.</li><li><span>03</span>Stage counts and timings are saved.</li><li><span>04</span>Pipeline page displays the latest run.</li></ol></article>
   </div>
-  <article class="panel"><h2>Build & deployment</h2><p>Local development → GitHub → Render/Railway/PythonAnywhere → live HTTPS URL</p><p><strong>Not built yet:</strong> payment and SMS services; no fee collection is required.</p></article>
+
+  <article class="panel architecture-deployment"><div><p class="eyebrow">DELIVERY</p><h2>Build and deployment</h2></div><div class="deployment-path"><span>Local development</span><i aria-hidden="true">→</i><span>GitHub</span><i aria-hidden="true">→</i><span>Render / Railway / PythonAnywhere</span><i aria-hidden="true">→</i><span class="deployment-live">Live HTTPS URL</span></div><p><strong>Planned:</strong> Payment and SMS services. The current system does not collect fees.</p></article>
 </section>
 {% endblock %}

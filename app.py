@@ -457,7 +457,7 @@ def join_household():
         db.commit()
         flash("You joined " + household["name"] + ". Sign in to view household information.", "success")
         return redirect(url_for("login"))
-    return render_template("join.html")
+    return render_template("join.html", join_code=request.args.get("join_code", "").strip().upper())
 
 
 @app.route("/register-provider", methods=["GET", "POST"])

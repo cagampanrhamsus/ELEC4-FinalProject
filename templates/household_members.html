@@ -15,8 +15,7 @@
   <section class="household-member-group">
     <article class="panel">
       <div class="panel-head"><div><p class="eyebrow">HOUSEHOLD</p><h2>{{ group.household.name }}</h2></div></div>
-      <p>Share this joining code with members of this household.</p>
-      <p style="font-size:1.4rem;letter-spacing:.15em"><strong>{{ group.household.join_code }}</strong></p>
+      <div class="household-join-share"><div><p>Share this joining code with members of this household.</p><div class="household-join-code-row"><p class="household-join-code" id="join-code-{{ group.household.id }}">{{ group.household.join_code }}</p><button class="copy-join-code" type="button" data-copy-target="join-code-{{ group.household.id }}" aria-label="Copy joining code" title="Copy joining code"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button></div></div><div class="household-qr-wrap"><div class="household-qr" data-join-url="{{ url_for('join_household', join_code=group.household.join_code, _external=True) }}" role="img" aria-label="QR code to join {{ group.household.name }}"></div><small>Scan to create or join</small></div></div>
       <h3>Add a member</h3>
       <form method="post" class="form-grid">
         <input type="hidden" name="action" value="create"><input type="hidden" name="household_id" value="{{ group.household.id }}">
@@ -50,4 +49,5 @@
   </section>
   {% endfor %}
 </section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 {% endblock %}

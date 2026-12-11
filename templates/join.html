@@ -10,7 +10,7 @@
     <label>Email<input type="email" name="email" required></label>
     <label>Username<input name="username" minlength="3" required></label>
     <label>Password<input type="password" name="password" minlength="6" required></label>
-    <label>Household joining code<input name="join_code" required placeholder="e.g. A1B2C3D4"></label>
+    <label>Household joining code<input name="join_code" value="{{ join_code|default('') }}" required placeholder="e.g. A1B2C3D4"></label>
     <button class="btn primary" type="submit">Join household</button>
     <p class="auth-foot">Ask the homeowner for their household joining code. Members can view appliances, readings, bills, trends, and saving suggestions.</p>
     <p class="auth-foot"><a href="{{ url_for('login') }}">Back to sign in</a> · <a href="{{ url_for('register') }}">Create a homeowner account</a></p>

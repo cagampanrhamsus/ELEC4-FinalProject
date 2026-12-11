@@ -7,6 +7,41 @@ async function jsonFetch(url, options) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".household-qr").forEach((element) => {
+    if (window.QRCode) new QRCode(element, { text: element.dataset.joinUrl, width: 112, height: 112 });
+  });
+
+  document.querySelectorAll(".copy-join-code").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const code = document.getElementById(button.dataset.copyTarget)?.textContent.trim();
+      if (!code) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(code);
+        } else {
+          const input = document.createElement("textarea");
+          input.value = code;
+          input.style.position = "fixed";
+          input.style.opacity = "0";
+          document.body.appendChild(input);
+          input.select();
+          document.execCommand("copy");
+          input.remove();
+        }
+        button.classList.add("copied");
+        button.setAttribute("aria-label", "Joining code copied");
+        button.title = "Copied!";
+        window.setTimeout(() => {
+          button.classList.remove("copied");
+          button.setAttribute("aria-label", "Copy joining code");
+          button.title = "Copy joining code";
+        }, 1800);
+      } catch (_) {
+        button.title = "Could not copy code";
+      }
+    });
+  });
+
   const password = document.getElementById("login-password");
   const passwordToggle = document.querySelector(".password-toggle");
   if (password && passwordToggle) {

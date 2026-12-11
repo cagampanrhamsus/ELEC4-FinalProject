@@ -16,6 +16,15 @@ class TestVoltTrack(unittest.TestCase):
         app_module.app._database_ready = False
         app_module.init_db(self.temp.name)
         app_module.app._database_ready = True
+        # Admin accounts are intentionally not part of the shipped seed data.
+        # Add one to the isolated test database for administrator route coverage.
+        with app_module.app.app_context():
+            db = app_module.get_db(app_module.app.config["DATABASE"])
+            db.execute(
+                "INSERT INTO users(name, username, password_hash, role) VALUES (?, ?, ?, ?)",
+                ("Test Administrator", "admin", app_module.generate_password_hash("admin123"), "admin"),
+            )
+            db.commit()
         self.client = app_module.app.test_client()
 
     def tearDown(self):
@@ -390,7 +399,7 @@ class TestVoltTrack(unittest.TestCase):
         first = self.client.post(
             "/api/readings",
             json={
-                "household_id": 2,
+                "household_id": household_id,
                 "meter_reading": 1000,
                 "reading_date": "2098-01-01",
             },
@@ -399,7 +408,7 @@ class TestVoltTrack(unittest.TestCase):
         second = self.client.post(
             "/api/readings",
             json={
-                "household_id": 2,
+                "household_id": household_id,
                 "meter_reading": 1050,
                 "reading_date": "2098-02-01",
             },
